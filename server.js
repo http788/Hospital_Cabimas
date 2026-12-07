@@ -9,26 +9,6 @@ const nodemailer = require('nodemailer');
 const path = require('path'); // <<<-- IMPORTACIÓN NECESARIA AÑADIDA
 const fs = require('fs'); // <--- NUEVA IMPORTACIÓN PARA MANEJO DE ARCHIVOS
 const multer = require('multer');
-// ********************************************
-// -> AÑADIR ESTO: IMPORTACIÓN DEL MÓDULO RENAL
-// ********************************************
-
-// ********************************************
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -146,29 +126,28 @@ pool.connect((err, client, release) => {
 
 
 // ==============================================================================
-// CÓDIGO CRÍTICO TEMPORAL: GENERADOR DE 140 CAMAS INICIALES
+// CÓDIGO ACTUALIZADO: GENERADOR DE CAMAS PARA EL CDI LOS HORNITOS
 // ==============================================================================
-// server.js (Reemplaza la función initializeCamas con este código completo)
 
 async function initializeCamas() {
-    // Definición de las constantes del hospital
-    const totalCamas = 140;
-    const totalCamasQuirofano = 7; 
+    // Definición de las instalaciones reales del CDI
+    const totalCamas = 20;           // 7 camas de observación/hospitalización
+    const totalCamasQuirofano = 1;  // 1 quirófano
     let successCount = 0;
-    const ubicacion = 'Piso 1 - Sala General'; 
-    const ubicacionQuirofano = 'Piso 2 - Recuperación Quirúrgica'; 
+    const ubicacion = 'Área de Observación / Hospitalización'; 
+    const ubicacionQuirofano = 'Quirófano Principal'; 
 
     try {
         const existingCamas = await pool.query('SELECT COUNT(*) FROM camas');
         
         // Verificación combinada de todas las camas
         if (parseInt(existingCamas.rows[0].count) >= (totalCamas + totalCamasQuirofano)) { 
-            console.log(`\n🛏️ [CENSO DE CAMAS]: Ya existen ${existingCamas.rows[0].count} camas. No se generarán nuevas.`);
+            console.log(`\n🛏️ [CENSO DE CAMAS]: Ya existen ${existingCamas.rows[0].count} camas en el CDI. No se generarán nuevas.`);
             return;
         }
 
-        // 1. Lógica de generación de 140 camas generales (Si faltan)
-        console.log(`\n🛏️ [CENSO DE CAMAS]: Generando ${totalCamas} camas generales (1-140)...`);
+        // 1. Lógica de generación de 7 camas generales
+        console.log(`\n🛏️ [CENSO DE CAMAS]: Generando ${totalCamas} camas de observación (1-20)...`);
         for (let i = 1; i <= totalCamas; i++) {
             await pool.query(
                 `INSERT INTO camas (numero_cama, estado, ubicacion) 
@@ -178,16 +157,16 @@ async function initializeCamas() {
             );
         }
         
-        // 2. LÓGICA PARA GENERAR CAMAS DE QUIRÓFANO (Q1-Q7)
-        console.log(`\n🔪 [CENSO DE QUIRÓFANO]: Generando ${totalCamasQuirofano} camas de quirófano (Q1-Q7)...`);
+        // 2. Lógica para generar la cama del quirófano (Q1)
+        console.log(`\n🔪 [CENSO DE QUIRÓFANO]: Generando ${totalCamasQuirofano} cama de quirófano (Q1)...`);
         for (let i = 1; i <= totalCamasQuirofano; i++) {
             try {
-                // Se usa un prefijo "Q" + Número para que no haya conflicto con las 140 camas
+                // Se usa el prefijo "Q" para diferenciarla de las camas normales
                 await pool.query(
                     `INSERT INTO camas (numero_cama, estado, ubicacion) 
                      VALUES ($1, 'Libre', $2) 
                      ON CONFLICT (numero_cama) DO NOTHING;`, 
-                    [`Q${i}`, ubicacionQuirofano] // Número de cama: Q1, Q2, etc.
+                    [`Q${i}`, ubicacionQuirofano] 
                 );
                 successCount++;
             } catch (error) {
@@ -196,7 +175,7 @@ async function initializeCamas() {
         }
         
         if (successCount > 0) {
-            console.log(`✅ [CENSO DE CAMAS]: Se inicializaron las camas de quirófano correctamente.`);
+            console.log(`✅ [CENSO DE CAMAS]: Se inicializó la cama del quirófano correctamente.`);
         }
 
     } catch (err) {
@@ -204,7 +183,6 @@ async function initializeCamas() {
     }
 }
 initializeCamas();
-
 
 
 
@@ -278,30 +256,6 @@ const toBoolean = (str) => {
     }
     return false; // Cualquier otro valor (null, undefined, 'no', etc.) se considera false.
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // ==============================================================================
@@ -773,39 +727,6 @@ app.get('/api/public/doctor/:id_doctor/horario', async (req, res) => {
 
 // Helper de conversión (Asegúrate de que esté definido en tu server.js, 
 // ya lo tenías cerca de las rutas del doctor)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // ------------------------------------------------------------------------------
@@ -1319,36 +1240,6 @@ app.put('/api/paciente/actualizar-usuario', auth(['Paciente']), async (req, res)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // ==============================================================================
 // 5. RUTAS DEL DOCTOR (Panel doctor.html) - CORREGIDAS SEGÚN SU ESTRUCTURA DE DB
 // 🔑 CLAVES CORREGIDAS: citas.fk_doctor, doctores.especialidad
@@ -1495,19 +1386,6 @@ app.delete('/api/doctor/horario/:id_horario', doctorAuth, async (req, res) => {
         res.status(500).json({ message: 'Error del servidor al eliminar el horario.' });
     }
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2282,30 +2160,6 @@ app.get('/api/doctor/paciente/:id_paciente/exportar-datos', doctorAuth, async (r
         res.status(500).json({ message: 'Error del servidor al compilar el historial.' });
     }
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
