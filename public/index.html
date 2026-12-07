@@ -3,44 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plataforma Digital | Hospital General Dr. Adolfo D' Empaire</title>
+    <title>CDI Los Hornitos | Excelencia en Salud</title>
+    
+    <!-- Fuente Premium: Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,600;0,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     
     <style>
-        /* ==================================================================== */
-        /* 1. SISTEMA DE DISEÑO ULTRA-PREMIUM Y RESPONSIVO */
-        /* ==================================================================== */
-        
+        /* Diseño Premium Deep Blue y 3D */
         :root {
-            --primario: #0D47A1;    
-            --primario-soft: #1565C0;
-            --acento: #D32F2F;      
-            --fondo: #f8f9fa;       
+            --fondo-azul: #081B33;      /* Azul profundo para el fondo */
+            --azul-claro: #153B66;      /* Azul secundario para tarjetas */
+            --acento: #D32F2F;          /* Rojo vibrante para botones e íconos destacados */
             --blanco: #ffffff;
-            --texto-p: #212529;
-            --texto-s: #555555;
-            --sombra-premium: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
-            --sombra-3d: 0 10px 20px rgba(13, 71, 161, 0.08), 0 6px 6px rgba(0, 0, 0, 0.05);
+            --texto-s: #B0C4DE;         /* Gris azulado para textos secundarios */
+            --sombra-premium: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --sombra-3d: 0 10px 20px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255,255,255,0.1);
             --border-radius: 16px;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background: linear-gradient(135deg, var(--fondo-azul) 0%, #0D274A 100%);
+            color: var(--blanco); 
+            font-family: 'Montserrat', sans-serif; 
+            scroll-behavior: smooth; 
+            overflow-x: hidden; 
         }
 
-        body {
-            background-color: var(--fondo);
-            color: var(--texto-p);
-            scroll-behavior: smooth;
-            overflow-x: hidden;
-        }
-
-        /* --- NAVEGACIÓN Y MENÚ MÓVIL --- */
+        /* Navegación Efecto Cristal Oscuro */
         nav {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(8, 27, 51, 0.85);
             backdrop-filter: blur(15px);
             padding: 15px 5%;
             display: flex;
@@ -50,492 +46,258 @@
             width: 100%;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
         }
 
-        .logo h2 {
-            color: var(--primario);
-            font-weight: 900;
-            font-size: clamp(1.2rem, 2vw, 1.6rem); /* Se adapta al tamaño de pantalla */
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 45px; }
+        .logo h2 { color: var(--blanco); font-weight: 800; font-size: clamp(1.2rem, 2vw, 1.5rem); letter-spacing: -0.5px;}
 
-        .logo span { color: var(--acento); }
+        .auth-buttons { display: flex; gap: 15px; }
 
-        .nav-links {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .nav-links a.link-simple {
-            text-decoration: none;
-            color: var(--texto-p);
-            font-weight: 600;
-            transition: color 0.3s;
-        }
-
-        .nav-links a.link-simple:hover { color: var(--primario); }
-
-        .btn-login {
-            background: var(--acento);
-            color: white;
+        /* Botones Rojos */
+        .btn {
             padding: 10px 24px;
             border-radius: 8px;
             text-decoration: none;
-            font-weight: 700;
-            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3);
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
             transition: all 0.3s ease;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             border-bottom: 3px solid #9A0007;
+            color: var(--blanco);
+            background: var(--acento); 
         }
 
-        .btn-login:hover {
+        .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(211, 47, 47, 0.4);
+            box-shadow: 0 8px 25px rgba(211, 47, 47, 0.6);
+            background: #E53935;
         }
 
-        /* Botón Hamburguesa */
-        .menu-toggle {
-            display: none;
-            font-size: 1.8rem;
-            color: var(--primario);
-            cursor: pointer;
+        /* Hero Section */
+        .hero { 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            padding: 120px 5% 60px; 
+        }
+        .hero-container { 
+            display: grid; 
+            grid-template-columns: 1.2fr 0.8fr; 
+            gap: 50px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            align-items: center; 
+        }
+        
+        .hero-content h1 { 
+            font-size: clamp(2.5rem, 4vw, 3.8rem); 
+            color: var(--blanco); 
+            margin-bottom: 25px; 
+            font-weight: 800; 
+            line-height: 1.15; 
+        }
+        
+        .hero-content p.intro { 
+            font-size: 1.15rem; 
+            margin-bottom: 35px; 
+            color: var(--texto-s); 
+            line-height: 1.7; 
+            font-weight: 300;
         }
 
-        /* --- HERO SECTION --- */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            padding: 120px 5% 60px;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+        .hero-img { perspective: 1000px; }
+        .hero-img img { 
+            width: 100%; 
+            max-width: 500px; 
+            border-radius: var(--border-radius); 
+            box-shadow: var(--sombra-premium); 
+            transform: rotateY(-8deg); 
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .hero-img img:hover { 
+            transform: rotateY(0deg) scale(1.03); 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
         }
 
-        .hero-container {
-            display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
-            gap: 40px;
-            max-width: 1400px;
-            margin: 0 auto;
-            align-items: center;
+        /* Servicios del CDI */
+        .section-padding { padding: 100px 5%; }
+        .section-title { 
+            text-align: center; 
+            font-size: clamp(2rem, 3vw, 2.8rem); 
+            color: var(--blanco); 
+            margin-bottom: 15px; 
+            font-weight: 800; 
         }
-
-        .hero-content h1 {
-            font-size: clamp(2.5rem, 5vw, 4rem); /* Gigante en PC, ajustado en móvil */
-            color: var(--primario);
-            line-height: 1.1;
-            margin-bottom: 20px;
-            font-weight: 900;
-            letter-spacing: -1px;
-        }
-
-        .hero-content .phrase {
-            font-size: clamp(1.1rem, 2vw, 1.3rem);
+        .section-subtitle {
+            text-align: center;
             color: var(--texto-s);
-            margin-bottom: 30px;
-            border-left: 5px solid var(--acento);
-            padding-left: 20px;
-            font-style: italic;
+            font-size: 1.1rem;
+            margin-bottom: 60px;
+            font-weight: 300;
         }
-
-        .hero-img {
-            text-align: center;
-            perspective: 1000px;
+        
+        .grid-servicios { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 30px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
         }
-
-        .hero-img img {
-            width: 100%;
-            max-width: 500px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--sombra-premium);
-            transform: rotateY(-5deg);
-            transition: transform 0.5s ease;
-        }
-
-        .hero-img img:hover { transform: rotateY(0deg) scale(1.02); }
-
-        /* --- SECCIONES GENÉRICAS --- */
-        .section-padding { padding: 80px 5%; }
-        .section-title {
-            text-align: center;
-            font-size: clamp(2rem, 4vw, 2.8rem);
-            color: var(--primario);
-            margin-bottom: 50px;
-            font-weight: 800;
-        }
-
-        /* --- CIFRAS DE IMPACTO --- */
-        .stats-bg {
-            background: var(--primario);
-            color: white;
-            padding: 60px 5%;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto;
-            text-align: center;
-        }
-        .stat-item h3 { font-size: 3rem; color: #bbdefb; margin-bottom: 10px; font-weight: 900; }
-        .stat-item p { font-size: 1.1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-
-        /* --- IDENTIDAD INSTITUCIONAL (MVV) --- */
-        .mv-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
+        
         .card-3d {
-            background: var(--blanco);
-            padding: 40px;
+            background: rgba(21, 59, 102, 0.4);
+            backdrop-filter: blur(10px);
+            padding: 40px 30px;
             border-radius: var(--border-radius);
             box-shadow: var(--sombra-3d);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border-top: 4px solid transparent;
-        }
-
-        .card-3d:hover {
-            transform: translateY(-10px);
-            box-shadow: var(--sombra-premium);
-            border-top-color: var(--acento);
-        }
-
-        .card-3d i { font-size: 3rem; color: var(--primario); margin-bottom: 20px; }
-        .card-3d h3 { font-size: 1.6rem; color: var(--primario); margin-bottom: 15px; }
-        .card-3d p { color: var(--texto-s); line-height: 1.7; text-align: justify; }
-
-        /* --- GUÍA DEL PACIENTE (INFO IMPORTANTE) --- */
-        .bg-gris { background-color: #f1f3f5; }
-        
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        .info-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            border-left: 5px solid var(--acento);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-        }
-        .info-card h4 { font-size: 1.4rem; color: var(--primario); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;}
-        .info-card ul { list-style: none; color: var(--texto-s); }
-        .info-card ul li { margin-bottom: 10px; padding-left: 25px; position: relative; }
-        .info-card ul li::before {
-            content: '✓';
-            color: var(--acento);
-            position: absolute;
-            left: 0;
-            font-weight: bold;
-        }
-
-        /* --- ESPECIALIDADES (GRID DENSO) --- */
-        .service-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .s-card {
-            background: var(--blanco);
-            padding: 30px 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+            transition: all 0.4s ease;
             text-align: center;
-            transition: all 0.3s ease;
-            border: 1px solid #eee;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-top: 2px solid transparent;
         }
-
-        .s-card:hover {
-            background: var(--primario);
-            transform: scale(1.05);
+        .card-3d:hover { 
+            transform: translateY(-12px); 
+            background: rgba(21, 59, 102, 0.8);
+            box-shadow: var(--sombra-premium); 
+            border-top-color: var(--acento); 
         }
+        .card-3d i { font-size: 2.8rem; color: #4FC3F7; margin-bottom: 25px; transition: color 0.3s;}
+        .card-3d:hover i { color: var(--blanco); }
+        .card-3d h3 { font-size: 1.3rem; color: var(--blanco); margin-bottom: 15px; font-weight: 600; }
+        .card-3d p { color: var(--texto-s); line-height: 1.6; font-size: 0.95rem;}
 
-        .s-card i { font-size: 2.5rem; color: var(--acento); margin-bottom: 15px; transition: color 0.3s;}
-        .s-card h4 { font-size: 1.2rem; color: var(--texto-p); transition: color 0.3s;}
-        .s-card:hover i, .s-card:hover h4 { color: var(--blanco); }
-
-        /* --- FOOTER --- */
+        /* Footer - Ubicación */
         footer {
-            background: var(--primario);
-            color: white;
-            padding: 80px 5% 30px;
+            background: #051324; /* Un tono aún más oscuro para separar secciones */
+            padding: 70px 5% 40px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
         }
-
         .footer-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 40px;
-            max-width: 1200px;
+            max-width: 800px;
             margin: 0 auto;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            padding-bottom: 40px;
-        }
-
-        .footer-col h3 { margin-bottom: 25px; font-size: 1.4rem; color: #bbdefb; }
-        .footer-col p, .footer-col li { margin-bottom: 12px; color: #e3f2fd; font-size: 0.95rem; line-height: 1.5; }
-        .footer-col ul { list-style: none; }
-
-        .social a {
-            display: inline-flex;
-            width: 40px; height: 40px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.2rem;
-            margin-right: 10px;
-            text-decoration: none;
-            transition: all 0.3s;
+            gap: 15px;
+        }
+        .footer-content i {
+            font-size: 2.5rem;
+            color: var(--acento);
+            margin-bottom: 10px;
+        }
+        .footer-content h3 {
+            font-size: 1.6rem;
+            color: var(--blanco);
+            font-weight: 700;
+        }
+        .footer-content p {
+            font-size: 1.1rem;
+            color: var(--texto-s);
+            line-height: 1.6;
+        }
+        .copyright {
+            margin-top: 50px;
+            font-size: 0.9rem;
+            color: rgba(176, 196, 222, 0.4);
+            font-weight: 300;
         }
 
-        .social a:hover { background: var(--acento); transform: translateY(-3px); }
-        .copy { text-align: center; margin-top: 30px; color: #90caf9; font-size: 0.9rem; }
-
-        /* ==================================================================== */
-        /* MEDIA QUERIES (MAGIA PARA TELÉFONOS MÓVILES) */
-        /* ==================================================================== */
-        @media (max-width: 900px) {
-            .hero-container {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-            .hero-content .phrase {
-                border-left: none;
-                border-bottom: 4px solid var(--acento);
-                padding: 0 0 15px;
-                margin: 0 auto 30px;
-            }
-            .hero-img img { transform: rotateY(0deg); }
-        }
-
+        /* Media Queries para Teléfonos Móviles */
         @media (max-width: 768px) {
-            /* Menú Hamburguesa activado */
-            .menu-toggle { display: block; }
-            
-            .nav-links {
-                position: absolute;
-                top: 70px;
-                left: -100%;
-                width: 100%;
-                background: var(--blanco);
-                flex-direction: column;
-                padding: 30px 20px;
-                box-shadow: 0 10px 15px rgba(0,0,0,0.1);
-                transition: left 0.3s ease;
-            }
-
-            .nav-links.active { left: 0; }
-            .nav-links a.link-simple { font-size: 1.2rem; margin-bottom: 15px; }
-            .btn-login { width: 100%; justify-content: center; }
-
-            .section-padding { padding: 60px 5%; }
-            .card-3d { padding: 30px 20px; }
+            .hero-container { grid-template-columns: 1fr; text-align: center; gap: 30px;}
+            nav { flex-direction: column; padding: 15px; gap: 15px; }
+            .auth-buttons { width: 100%; justify-content: center; }
+            .btn { width: 100%; justify-content: center; }
+            .hero { padding-top: 180px; }
+            .hero-img img { transform: rotateY(0deg); } 
+            .footer-content p { font-size: 1rem; }
         }
     </style>
 </head>
 <body>
 
+    <!-- Menú Superior -->
     <nav>
         <div class="logo">
-            <h2>Hospital <span>D' Empaire</span></h2>
+            <img src="logo.png" alt="Logo CDI Los Hornitos">
+            <h2>CDI Los Hornitos</h2>
         </div>
-        <div class="menu-toggle" id="mobile-menu">
-            <i class="fas fa-bars"></i>
-        </div>
-        <div class="nav-links" id="nav-links">
-            <a href="#institucion" class="link-simple">Institución</a>
-            <a href="#pacientes" class="link-simple">Guía del Paciente</a>
-            <a href="#especialidades" class="link-simple">Especialidades</a>
-            <a href="login.html" class="btn-login">
-                <i class="fas fa-sign-in-alt"></i> Ingresar al Sistema
-            </a>
+        <div class="auth-buttons">
+            <a href="login.html" class="btn"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</a>
+            <a href="register.html" class="btn"><i class="fas fa-user-plus"></i> Registrarse</a>
         </div>
     </nav>
 
+    <!-- Sección Principal -->
     <header class="hero">
         <div class="hero-container">
             <div class="hero-content">
-                <h1>Plataforma Digital de Salud</h1>
-                <p class="phrase">"La salud pública es un derecho fundamental; nuestra tecnología es la herramienta para garantizar eficiencia y bienestar."</p>
-                <p style="color: var(--texto-s); font-size: 1.1rem; line-height: 1.6;">
-                    Bienvenido a la vanguardia hospitalaria de Cabimas. Acceda a sus resultados, gestione citas médicas y consulte su historial de forma segura, rápida y transparente desde cualquier dispositivo.
-                </p>
+                <h1>Atención Médica Integral y Diagnóstico Avanzado</h1>
+                <p class="intro">El Centro de Diagnóstico Integral Los Hornitos pone a su disposición un modelo de atención clínica especializada. Integramos tecnología, procesos asistenciales eficientes y un equipo altamente capacitado para garantizar evaluaciones precisas y un servicio oportuno para toda nuestra comunidad.</p>
             </div>
             <div class="hero-img">
-                <img src="hospital.png" alt="Hospital General de Cabimas Dr. Adolfo D' Empaire">
+                <img src="cdi.png" alt="Fachada del CDI Los Hornitos">
             </div>
         </div>
     </header>
 
-    <section class="stats-bg">
-        <div class="stats-grid">
-            <div class="stat-item">
-                <h3>24/7</h3>
-                <p>Atención de Emergencias</p>
-            </div>
-            <div class="stat-item">
-                <h3>+50</h3>
-                <p>Médicos Especialistas</p>
-            </div>
-            <div class="stat-item">
-                <h3>+10k</h3>
-                <p>Pacientes Atendidos al Año</p>
-            </div>
-            <div class="stat-item">
-                <h3>100%</h3>
-                <p>Gestión Digital Segura</p>
-            </div>
-        </div>
-    </section>
-
-    <section id="institucion" class="section-padding">
-        <h2 class="section-title">Nuestra Identidad</h2>
-        <div class="mv-grid">
+    <!-- Sección de Servicios -->
+    <section class="section-padding">
+        <h2 class="section-title">Nuestras Especialidades</h2>
+        <p class="section-subtitle">Servicios clínicos y diagnósticos diseñados para brindar la mejor atención médica.</p>
+        
+        <div class="grid-servicios">
             <div class="card-3d">
-                <i class="fas fa-hand-holding-medical"></i>
-                <h3>Misión</h3>
-                <p>Brindar atención médica de excelencia mediante el uso de tecnologías digitales avanzadas. Nos dedicamos a salvaguardar la salud pública asegurando que cada ciudadano del estado Zulia reciba un servicio humano, gratuito, rápido y transparente.</p>
+                <i class="fas fa-ambulance"></i>
+                <h3>Emergencias 24/7</h3>
+                <p>Atención inmediata y priorizada mediante un sistema de triaje automatizado para garantizar una respuesta oportuna en situaciones críticas.</p>
+            </div>
+            <div class="card-3d">
+                <i class="fas fa-microscope"></i>
+                <h3>Laboratorio Clínico</h3>
+                <p>Procesamiento de muestras con equipos de alta precisión, garantizando resultados confiables para el diagnóstico médico certero.</p>
+            </div>
+            <div class="card-3d">
+                <i class="fas fa-x-ray"></i>
+                <h3>Imagenología</h3>
+                <p>Servicio integral de Rayos X y estudios ecosonográficos que permiten evaluaciones morfológicas detalladas y diagnósticos tempranos.</p>
+            </div>
+            <div class="card-3d">
+                <i class="fas fa-heartbeat"></i>
+                <h3>Cardiología</h3>
+                <p>Evaluación cardiovascular especializada que incluye estudios electrocardiográficos para el monitoreo de la actividad cardíaca.</p>
             </div>
             <div class="card-3d">
                 <i class="fas fa-eye"></i>
-                <h3>Visión</h3>
-                <p>Consolidarnos como el centro hospitalario público de mayor innovación en Venezuela, liderando la transformación digital en salud y estableciendo nuevos estándares globales de atención clínica, prevención y docencia médica.</p>
+                <h3>Oftalmología</h3>
+                <p>Consulta especializada enfocada en la prevención, diagnóstico y tratamiento de patologías asociadas a la salud visual.</p>
             </div>
             <div class="card-3d">
-                <i class="fas fa-shield-heart"></i>
-                <h3>Valores</h3>
-                <p>Nos rigen la <strong>Ética Profesional</strong> en cada diagnóstico, la <strong>Empatía</strong> con el sufrimiento ajeno, la <strong>Equidad</strong> en el trato sin distinciones, y el <strong>Compromiso</strong> inquebrantable con la vida y la innovación tecnológica.</p>
+                <i class="fas fa-procedures"></i>
+                <h3>Hospitalización</h3>
+                <p>Unidades de cuidados médicos y terapia intensiva, equipadas para el monitoreo constante y la recuperación óptima del paciente.</p>
             </div>
         </div>
     </section>
 
-    <section id="pacientes" class="section-padding bg-gris">
-        <h2 class="section-title">Guía para el Paciente e Ingresos</h2>
-        <div class="info-grid">
-            <div class="info-card">
-                <h4><i class="fas fa-clock"></i> Horarios de Visita</h4>
-                <p style="margin-bottom: 10px; color: var(--texto-s);">Para garantizar el descanso de nuestros pacientes, las visitas están estrictamente reguladas:</p>
-                <ul>
-                    <li><strong>Área de Hospitalización:</strong> Lunes a Domingo de 2:00 PM a 4:00 PM.</li>
-                    <li><strong>Unidad de Cuidados Intensivos (UCI):</strong> Solo familiares directos. 11:00 AM a 12:00 PM.</li>
-                    <li><strong>Pediatría:</strong> Un representante permanente 24/7.</li>
-                </ul>
-            </div>
-            <div class="info-card">
-                <h4><i class="fas fa-file-medical"></i> Requisitos de Consulta</h4>
-                <p style="margin-bottom: 10px; color: var(--texto-s);">Para ser atendido en consultas regulares (No Emergencias):</p>
-                <ul>
-                    <li>Estar registrado en esta plataforma digital.</li>
-                    <li>Cédula de Identidad laminada original.</li>
-                    <li>Referencia médica (si aplica para especialidades).</li>
-                    <li>Llegar 30 minutos antes de la cita pautada en el sistema.</li>
-                </ul>
-            </div>
-            <div class="info-card">
-                <h4><i class="fas fa-ambulance"></i> Protocolo de Emergencias</h4>
-                <p style="margin-bottom: 10px; color: var(--texto-s);">Nuestra Sala de Trauma Shock y Emergencias opera ininterrumpidamente:</p>
-                <ul>
-                    <li>Atención basada en sistema de Triage (Gravedad clínica, no por orden de llegada).</li>
-                    <li>Acceso exclusivo por la rampa de emergencias (Calle 31).</li>
-                    <li>Servicio de Rayos X y Laboratorio activo 24 horas para emergencias.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <section id="especialidades" class="section-padding">
-        <h2 class="section-title">Servicios y Especialidades Médicas</h2>
-        <div class="service-grid">
-            <div class="s-card"><i class="fas fa-heartbeat"></i><h4>Cardiología</h4></div>
-            <div class="s-card"><i class="fas fa-baby"></i><h4>Pediatría</h4></div>
-            <div class="s-card"><i class="fas fa-bone"></i><h4>Traumatología</h4></div>
-            <div class="s-card"><i class="fas fa-brain"></i><h4>Neurología</h4></div>
-            <div class="s-card"><i class="fas fa-stethoscope"></i><h4>Medicina Interna</h4></div>
-            <div class="s-card"><i class="fas fa-procedures"></i><h4>Cirugía General</h4></div>
-            <div class="s-card"><i class="fas fa-female"></i><h4>Ginecología</h4></div>
-            <div class="s-card"><i class="fas fa-microscope"></i><h4>Laboratorio</h4></div>
-        </div>
-    </section>
-
-    <section class="section-padding bg-gris" style="text-align: center;">
-        <h2 class="section-title" style="margin-bottom: 20px;">Campañas de Prevención</h2>
-        <p style="max-width: 800px; margin: 0 auto 40px; color: var(--texto-s); font-size: 1.1rem;">
-            El Hospital Dr. Adolfo D' Empaire promueve activamente la medicina preventiva. Manténgase informado sobre nuestras jornadas gratuitas de vacunación, despistaje de hipertensión y control de diabetes a través de nuestras redes oficiales.
-        </p>
-    </section>
-
+    <!-- Pie de página con Ubicación -->
     <footer>
         <div class="footer-content">
-            <div class="footer-col">
-                <h3>Atención al Ciudadano</h3>
-                <p><i class="fas fa-map-marker-alt"></i> Av. 32 con Calle 31, Cabimas 4013, Zulia, Venezuela.</p>
-                <p><i class="fas fa-phone-alt"></i> Central Telefónica: (0264) 241-5033</p>
-                <p><i class="fas fa-envelope"></i> atencion@hospitaldempaire.gov.ve</p>
-            </div>
-            <div class="footer-col">
-                <h3>Enlaces Rápidos</h3>
-                <ul>
-                    <li><a href="login.html" style="color: #e3f2fd; text-decoration: none;">Ingreso de Pacientes</a></li>
-                    <li><a href="login.html" style="color: #e3f2fd; text-decoration: none;">Portal de Médicos</a></li>
-                    <li><a href="#pacientes" style="color: #e3f2fd; text-decoration: none;">Normativas de Visita</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h3>Canales Oficiales</h3>
-                <p>Síganos para actualizaciones en tiempo real y convocatorias médicas.</p>
-                <div class="social">
-                    <a href="https://www.instagram.com/hospitaldradolfodempaire/" target="_blank"><i class="fab fa-instagram"></i></a>
-                    <a href="https://www.facebook.com/p/Hospital-General-de-Cabimas-Dr-Adolfo-DEmpaire-100077067501951/" target="_blank"><i class="fab fa-facebook-f"></i></a>
-                </div>
-            </div>
+            <i class="fas fa-map-marker-alt"></i>
+            <h3>Nuestra Ubicación</h3>
+            <p>Parroquia Germán Ríos Linares, Municipio Cabimas, Estado Zulia, Venezuela.</p>
         </div>
-        <p class="copy">&copy; 2026 Sistema de Gestión Hospitalaria Dr. Adolfo D' Empaire. Desarrollo Tecnológico Zulia.</p>
+        <div class="copyright">
+            &copy; 2026 Red Informática de Interoperabilidad | CDI Los Hornitos
+        </div>
     </footer>
 
-    <script>
-        const mobileMenuBtn = document.getElementById('mobile-menu');
-        const navLinks = document.getElementById('nav-links');
-
-        mobileMenuBtn.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-            
-            // Cambiar ícono de hamburguesa a "X"
-            const icon = mobileMenuBtn.querySelector('i');
-            if (navLinks.classList.contains('active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
-            } else {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
-            }
-        });
-
-        // Cerrar menú al hacer clic en un enlace (modo móvil)
-        document.querySelectorAll('.link-simple').forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-                mobileMenuBtn.querySelector('i').classList.remove('fa-times');
-                mobileMenuBtn.querySelector('i').classList.add('fa-bars');
-            });
-        });
-    </script>
 </body>
 </html>

@@ -430,7 +430,7 @@
 
     <div id="admin-wrapper">
         <div id="sidebar">
-    <h2>ADMIN HOSPITAL</h2>
+    <h2>ADMIN CDI</h2>
     <a href="#" data-section="metricas" class="active"><i class="fas fa-chart-line"></i> Métricas Clave</a>
     <a href="#" data-section="doctores-pendientes"><i class="fas fa-user-clock"></i> Activación Doctores</a>
     <a href="#" data-section="gestion-doctores"><i class="fas fa-user-md"></i> Gestión de Doctores</a>
@@ -677,7 +677,7 @@ async function loadSection(section) {
         // --- 1. MÉTRICAS CLAVE ---
         async function loadMetrics() {
             const data = await apiFetch(`/metricas`);
-            const totalCamas = 140;
+            const totalCamas = 21;
             const camasLibres = data.camasLibres || 0;
             contentArea.innerHTML = `
                 <div class="metricas-grid">
@@ -1634,10 +1634,10 @@ async function updateCamaEstado(id_cama, nuevoEstado, fk_paciente_id = null, fk_
 // --- 7.X CENSO DE QUIRÓFANO (Reutiliza loadCensoCamas) ---
 async function loadCensoQuirofano() {
     // Usamos el mismo motor de censo, pero limitando a 7 camas
-    const totalCamasQuirofano = 7;
+    const totalCamasQuirofano = 1;
     const camas = await apiFetch(`/camas/quirofano`); 
 
-    let censoHTML = `<h1><i class="fas fa-hospital-user"></i> Censo de Quirófano (7 Camas)</h1>`;
+    let censoHTML = `<h1><i class="fas fa-hospital-user"></i> Censo de Quirófano </h1>`;
     censoHTML += `<p>Gestión de las ${totalCamasQuirofano} camas de recuperación en el área de quirófano.</p>`;
     censoHTML += `<div id="censo-grid-quirofano" class="censo-grid">`;
     

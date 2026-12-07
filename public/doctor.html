@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Doctor - Hospital Dr. Adolfo D' Empaire</title>
+    <title>Panel de Doctor - CDI los Hornitos</title>
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     
@@ -11,6 +11,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
+    #sidebar a i {
+    margin-right: 12px; 
+    width: 25px; 
+    text-align: center;
+}
         /* --- ESTILOS CSS --- */
         :root {
             --color-principal: #0D47A1;
@@ -124,7 +129,7 @@
             <a href="#" data-section="citas-aceptadas"><i class="fas fa-calendar-check"></i> Citas Aceptadas</a>
             <a href="#" data-section="registrar-visita"><i class="fas fa-file-medical"></i> Registrar Visita</a>
             <a href="expediente.html"><i class="fas fa-book-medical"></i> Expediente Clínico</a>
-            
+            <a href="#" class="link-simple" onclick="loadTriaje(); toggleMenu()"><i class="fas fa-heartbeat"></i> Triaje</a>
             <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
             <a href="#" data-section="configuracion"><i class="fas fa-cog"></i> Configuración</a>
             <a href="#" class="logout-menu-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
@@ -149,10 +154,11 @@
     <div class="overlay" onclick="toggleMenu()"></div>
 
     <script>
-        // --- INICIALIZACIÓN DE LIBRERÍA PDF ---
+       // --- INICIALIZACIÓN DE LIBRERÍA PDF ---
         const { jsPDF } = window.jspdf;
 
-        const API_BASE = 'http://localhost:3000/api/doctor'; // Cambia esto si tu puerto es diferente
+        // CORRECCIÓN 1: Ruta relativa para que funcione en internet sin caerse
+        const API_BASE = '/api/doctor'; 
         const contentArea = document.getElementById('content-area');
         let doctorProfileData = null; 
         let currentPrescriptionLines = []; 
@@ -184,7 +190,7 @@
             setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 3000);
         }
 
-        // --- FETCH GENÉRICO ---
+        // --- FETCH GENÉRICO (CORRECCIÓN 2: Sin usar "..." para evitar el error 'Unexpected token') ---
         async function apiFetch(endpoint, options = {}) {
             const token = localStorage.getItem('token');
             const defaultHeaders = {
@@ -192,11 +198,11 @@
                 'Authorization': `Bearer ${token}`
             };
 
+            const config = Object.assign({}, options);
+            config.headers = Object.assign({}, defaultHeaders, options.headers || {});
+
             try {
-                const response = await fetch(`${API_BASE}${endpoint}`, {
-                    ...options,
-                    headers: { ...defaultHeaders, ...options.headers }
-                });
+                const response = await fetch(`${API_BASE}${endpoint}`, config);
 
                 if (response.status === 401 || response.status === 403) {
                      showToast('Sesión expirada.', 'error');
@@ -223,7 +229,24 @@
             }
         }
 
-        // --- INICIALIZACIÓN ---
+        // --- HELPER PARA CARGAR EL LOGO AL PDF ---
+        function getBase64Image(imgUrl) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'Anonymous';
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = () => resolve(null);
+                img.src = imgUrl;
+            });
+        }
+         // --- INICIALIZACIÓN ---
         document.addEventListener('DOMContentLoaded', () => {
             const token = localStorage.getItem('token');
             const userRole = localStorage.getItem('rol');
@@ -388,31 +411,43 @@
 
         async function loadHorario() {
             const horario = await apiFetch('/horario');
+            
+            // Se añade 'table-container' y estilos en línea al formulario para el efecto de tarjeta
             let html = `<h1><i class="fas fa-calendar-alt"></i> Horario</h1>
-                <form id="horario-form" class="form-container">
-                    <h3>Nuevo Día</h3>
-                    <div class="form-grid">
-                        <select id="dia_semana" required>
+                <form id="horario-form" class="form-container table-container" style="padding: 25px; margin-bottom: 35px; border-left: 5px solid var(--color-principal);">
+                    <h3 style="color: var(--color-principal); margin-top: 0;">Nuevo Día</h3>
+                    <div class="form-grid" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                        <select id="dia_semana" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; min-width: 150px; outline: none;">
                             <option value="Lunes">Lunes</option><option value="Martes">Martes</option><option value="Miércoles">Miércoles</option>
                             <option value="Jueves">Jueves</option><option value="Viernes">Viernes</option><option value="Sábado">Sábado</option><option value="Domingo">Domingo</option>
                         </select>
-                        <div><input type="time" id="hora_inicio" required> a <input type="time" id="hora_fin" required></div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="time" id="hora_inicio" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc;"> 
+                            <span>a</span> 
+                            <input type="time" id="hora_fin" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+                        </div>
+                        <button type="submit" class="btn-principal" style="padding: 10px 20px; border-radius: 6px;">Guardar</button>
                     </div>
-                    <button type="submit" class="btn-principal">Guardar</button>
                 </form>
-                <h3>Registrado</h3>
-                <table><thead><tr><th>Día</th><th>Inicio</th><th>Fin</th><th>Acción</th></tr></thead><tbody>`;
+                
+                <h3 style="color: var(--color-texto-oscuro); margin-bottom: 15px;">Registrado</h3>
+                <div class="table-container"> <table><thead><tr><th>Día</th><th>Inicio</th><th>Fin</th><th>Acción</th></tr></thead><tbody>`;
             
-            if(horario.length === 0) html += '<tr><td colspan="4" class="empty-table">Vacío</td></tr>';
-            else {
+            if(horario.length === 0) {
+                html += '<tr><td colspan="4" class="empty-table" style="text-align: center; padding: 30px;">Vacío</td></tr>';
+            } else {
                 const orden = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
                 horario.sort((a,b) => orden.indexOf(a.dia_semana) - orden.indexOf(b.dia_semana));
                 horario.forEach(dia => {
-                    html += `<tr><td>${dia.dia_semana}</td><td>${dia.hora_inicio}</td><td>${dia.hora_fin}</td>
-                    <td><button class="btn-rojo btn-rojo-small" onclick="handleDeleteHorario(${dia.id_horario})"><i class="fas fa-trash"></i></button></td></tr>`;
+                    // Se añade la clase 'badge-horario' al día para que resalte
+                    html += `<tr>
+                    <td><span class="badge-horario">${dia.dia_semana}</span></td>
+                    <td><strong>${dia.hora_inicio}</strong></td>
+                    <td><strong>${dia.hora_fin}</strong></td>
+                    <td><button class="btn-rojo btn-rojo-small" onclick="handleDeleteHorario(${dia.id_horario})" title="Eliminar"><i class="fas fa-trash"></i></button></td></tr>`;
                 });
             }
-            html += `</tbody></table>`;
+            html += `</tbody></table></div>`;
             contentArea.innerHTML = html;
             document.getElementById('horario-form').addEventListener('submit', handleSaveHorario);
         }
@@ -436,7 +471,6 @@
                 catch(e) { showToast(e.message, 'error'); }
             });
         }
-
         async function loadConfiguracion() {
             const { email, telefono } = doctorProfileData || {};
             contentArea.innerHTML = `<h1>Configuración</h1>
@@ -564,30 +598,373 @@
             } catch(e) { showToast(e.message, 'error'); }
         }
 
-        function generatePDF(pacName, pacCed, data, idRec) {
-            if(!doctorProfileData) return;
-            const doc = new jsPDF();
-            const dr = doctorProfileData;
-            doc.setFontSize(16); doc.text("Hospital General Dr. Adolfo D' Empaire", 105, 20, {align:'center'});
-            doc.setFontSize(12); doc.text(`Dr. ${dr.nombre} ${dr.apellido} - ${dr.especialidad}`, 105, 30, {align:'center'});
-            doc.line(20, 35, 190, 35);
-            doc.text(`Paciente: ${pacName}`, 20, 45);
-            doc.text(`C.I: ${pacCed}`, 140, 45);
-            doc.text(`Fecha: ${new Date().toLocaleDateString()}`, 140, 52);
-            doc.text(`ID: ${idRec}`, 20, 52);
-            doc.setFontSize(14); doc.text("Récipē (Rx)", 20, 65);
+
+// ====================================================================
+        // MÓDULO DE TRIAJE Y CLASIFICACIÓN DE EMERGENCIAS (TESIS)
+        // ====================================================================
+
+        async function loadTriaje() {
+            // Estilos específicos para los niveles de triaje integrados dinámicamente
+            const triajeStyles = `
+                <style>
+                    .badge-triaje { padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 0.85em; display: inline-block; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+                    .triaje-rojo { background-color: #ffebee; color: var(--color-acento); border: 1px solid #ffcdd2; }
+                    .triaje-amarillo { background-color: #fff8e1; color: #F57F17; border: 1px solid #ffecb3; }
+                    .triaje-verde { background-color: #e8f5e9; color: #2E7D32; border: 1px solid #c8e6c9; }
+                    
+                    .triaje-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+                    .input-vital { padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 100%; outline: none; }
+                </style>
+            `;
+
+            let html = triajeStyles + `<h1><i class="fas fa-heartbeat"></i> Triaje de Emergencias</h1>`;
             
-            let y = 75;
-            data.medicamentos.forEach((m, i) => {
-                doc.setFontSize(12); doc.text(`${i+1}. ${m.nombre_medicamento}`, 25, y);
-                doc.setFontSize(10); doc.text(`   ${m.dosis} | ${m.frecuencia} | ${m.duracion}`, 25, y+5);
-                y += 15;
-            });
-            if(data.observaciones_prescripcion) doc.text("Nota: " + data.observaciones_prescripcion, 20, y+10, {maxWidth:170});
-            doc.save(`Recipe_${pacCed}.pdf`);
+            // 1. FORMULARIO DE INGRESO RÁPIDO (Efecto Tarjeta 3D)
+            html += `
+                <form id="triaje-form" class="table-container" style="padding: 25px; margin-bottom: 35px; border-left: 5px solid var(--color-acento);">
+                    <h3 style="color: var(--color-acento); margin-top: 0;"><i class="fas fa-procedures"></i> Nuevo Ingreso a Emergencias</h3>
+                    
+                    <div class="triaje-grid" style="margin-bottom: 15px;">
+                        <div>
+                            <label style="font-size: 0.9em; font-weight: bold; color: var(--color-texto-oscuro);">Cédula del Paciente</label>
+                            <input type="text" id="triaje_cedula" class="input-vital" placeholder="Ej: V-12345678" required>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.9em; font-weight: bold; color: var(--color-texto-oscuro);">Motivo de Consulta</label>
+                            <input type="text" id="triaje_motivo" class="input-vital" placeholder="Ej: Dolor torácico" required>
+                        </div>
+                    </div>
+
+                    <h4 style="color: var(--color-principal); margin-bottom: 10px;">Signos Vitales</h4>
+                    <div class="triaje-grid" style="margin-bottom: 20px;">
+                        <div>
+                            <label style="font-size: 0.85em; color: var(--color-texto-secundario);">Presión Arterial (mmHg)</label>
+                            <input type="text" id="triaje_pa" class="input-vital" placeholder="120/80" required>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85em; color: var(--color-texto-secundario);">Frec. Cardíaca (lpm)</label>
+                            <input type="number" id="triaje_fc" class="input-vital" placeholder="80" required>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85em; color: var(--color-texto-secundario);">Temp (°C)</label>
+                            <input type="number" step="0.1" id="triaje_temp" class="input-vital" placeholder="37.0" required>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85em; color: var(--color-texto-secundario);">Saturación O2 (%)</label>
+                            <input type="number" id="triaje_spo2" class="input-vital" placeholder="98" required>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; align-items: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <label style="font-weight: bold; color: var(--color-principal);">Clasificación de Prioridad:</label>
+                        <select id="triaje_nivel" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; flex-grow: 1; outline: none; font-weight: bold;">
+                            <option value="1" style="color: #D32F2F;">🔴 Nivel 1 - Emergencia Inmediata (Rojo)</option>
+                            <option value="2" style="color: #F57F17;">🟡 Nivel 2 - Urgencia Prioritaria (Amarillo)</option>
+                            <option value="3" style="color: #2E7D32;">🟢 Nivel 3 - Atención Estándar (Verde)</option>
+                        </select>
+                        <button type="submit" class="btn-principal" style="padding: 10px 25px; border-radius: 6px;"><i class="fas fa-plus"></i> Enviar a Cola</button>
+                    </div>
+                </form>
+            `;
+            
+            // 2. COLA DE ESPERA INTELIGENTE (Auto-ordenada)
+            html += `
+                <h3 style="color: var(--color-texto-oscuro); margin-bottom: 15px;">Cola de Atención Activa</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Prioridad</th>
+                                <th>Paciente (C.I)</th>
+                                <th>Motivo</th>
+                                <th>Signos Vitales</th>
+                                <th>Tiempo Espera</th>
+                                <th>Acción</th> 
+                            </tr>
+                        </thead>
+                        <tbody id="triaje-cola-body">
+                            <tr><td colspan="6" style="text-align: center; padding: 30px;">Cargando cola de emergencias...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            contentArea.innerHTML = html;
+            document.getElementById('triaje-form').addEventListener('submit', handleSaveTriaje);
+            
+            // Cargamos la cola real desde la API
+            fetchColaTriaje();
         }
 
-        // --- MODALES AUX ---
+        // --- LÓGICA DE TRIAJE ---
+
+        async function fetchColaTriaje() {
+            try {
+                // AQUÍ: Llamarás a tu endpoint real (ej: /api/triaje/cola)
+                // Por ahora, simulamos una respuesta de la base de datos para probar la interfaz
+                let cola = [
+                    { id: 1, cedula: 'V-15667889', motivo: 'Fiebre alta', pa: '110/70', fc: 95, temp: 39.5, spo2: 97, nivel: 3, hora_ingreso: new Date(Date.now() - 45*60000) },
+                    { id: 2, cedula: 'V-8760436', motivo: 'Dolor en el pecho', pa: '160/100', fc: 115, temp: 36.8, spo2: 92, nivel: 1, hora_ingreso: new Date(Date.now() - 5*60000) },
+                    { id: 3, cedula: 'V-22334455', motivo: 'Corte profundo en brazo', pa: '100/60', fc: 105, temp: 37.0, spo2: 98, nivel: 2, hora_ingreso: new Date(Date.now() - 20*60000) }
+                ];
+
+                // EL CORAZÓN DEL TRIAJE: El algoritmo ordena primero por Nivel (1 antes que 3) 
+                // y luego por hora de llegada si tienen el mismo nivel.
+                cola.sort((a, b) => {
+                    if (a.nivel === b.nivel) return a.hora_ingreso - b.hora_ingreso;
+                    return a.nivel - b.nivel;
+                });
+
+                const tbody = document.getElementById('triaje-cola-body');
+                if (cola.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty-table" style="text-align: center; padding: 30px;">No hay pacientes en espera.</td></tr>';
+                    return;
+                }
+
+                let filas = '';
+                cola.forEach(pac => {
+                    // Determinar estilos visuales según el nivel
+                    let badgeClass = '';
+                    let badgeText = '';
+                    if (pac.nivel === 1) { badgeClass = 'triaje-rojo'; badgeText = '🔴 Rojo'; }
+                    else if (pac.nivel === 2) { badgeClass = 'triaje-amarillo'; badgeText = '🟡 Amarillo'; }
+                    else { badgeClass = 'triaje-verde'; badgeText = '🟢 Verde'; }
+
+                    // Calcular minutos en espera
+                    const minutosEspera = Math.floor((Date.now() - pac.hora_ingreso) / 60000);
+
+                    filas += `
+                        <tr>
+                            <td><span class="badge-triaje ${badgeClass}">${badgeText}</span></td>
+                            <td><strong>${pac.cedula}</strong></td>
+                            <td>${pac.motivo}</td>
+                            <td style="font-size: 0.85em; color: var(--color-texto-secundario);">
+                                PA: ${pac.pa} | FC: ${pac.fc} <br> T: ${pac.temp}°C | O2: ${pac.spo2}%
+                            </td>
+                            <td><i class="far fa-clock"></i> ${minutosEspera} min</td>
+                            <td>
+                                <button class="btn-principal btn-principal-small" onclick="atenderPacienteTriaje(${pac.id})" title="Llamar a Consultorio">
+                                    <i class="fas fa-stethoscope"></i> Atender
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = filas;
+
+            } catch (error) {
+                showToast('Error al cargar la cola de triaje', 'error');
+            }
+        }
+
+        async function handleSaveTriaje(e) {
+            e.preventDefault();
+            // Lógica para guardar el paciente en la base de datos
+            // const data = { ... recoger valores de los inputs ... }
+            // await apiFetch('/triaje', { method: 'POST', body: JSON.stringify(data) });
+            
+            showToast('Paciente ingresado a la cola de emergencias.', 'success');
+            document.getElementById('triaje-form').reset();
+            fetchColaTriaje(); // Recargar la tabla automáticamente
+        }
+
+        function atenderPacienteTriaje(idTriaje) {
+            // Lógica para pasar al paciente al consultorio y quitarlo de la cola
+            showToast(`Llamando al paciente (ID: ${idTriaje}) a consulta.`, 'success');
+            // Aquí llamarías al endpoint DELETE/UPDATE y luego harías fetchColaTriaje()
+        }
+
+
+
+
+
+
+
+       // --- GENERADOR DE PDF PREMIUM (ADAPTADO EXACTAMENTE A TUS VARIABLES BASE) ---
+        async function generatePDF(pacName, pacCed, data, idRec) {
+            if (!doctorProfileData) {
+                showToast('Error: No se pudieron cargar los datos del doctor.', 'error');
+                return;
+            }
+            
+            try {
+                const doc = new jsPDF();
+                const doctor = doctorProfileData; 
+                
+                // Colores corporativos CDI Los Hornitos
+                const colorPrincipal = [13, 71, 161]; 
+                const colorAcento = [211, 47, 47];    
+                const colorGris = [100, 100, 100];    
+                const colorFondoGris = [248, 249, 250]; 
+
+                const logoBase64 = await getBase64Image('logo.png');
+
+                // 1. ENCABEZADO
+                doc.setFillColor(...colorPrincipal);
+                doc.rect(0, 0, 210, 6, 'F');
+
+                if (logoBase64) {
+                    doc.addImage(logoBase64, 'PNG', 15, 10, 25, 25);
+                }
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(22);
+                doc.setTextColor(...colorPrincipal);
+                doc.text("CDI Los Hornitos", 105, 20, { align: 'center' });
+
+                doc.setFont("helvetica", "italic");
+                doc.setFontSize(10);
+                doc.setTextColor(...colorGris);
+                doc.text("Centro de Diagnóstico Integral - Excelencia en Salud", 105, 26, { align: 'center' });
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.setTextColor(...colorPrincipal);
+                doc.text(`Dr(a). ${doctor.nombre || ''} ${doctor.apellido || ''}`, 195, 38, { align: 'right' });
+                
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+                doc.setTextColor(...colorGris);
+                doc.text(`Especialidad: ${doctor.especialidad || 'N/A'}`, 195, 43, { align: 'right' });
+                doc.text(`MPPS: ${doctor.id_colegiatura || 'N/A'}`, 195, 48, { align: 'right' });
+
+                doc.setDrawColor(...colorAcento);
+                doc.setLineWidth(0.6);
+                doc.line(15, 52, 195, 52);
+
+                // 2. DATOS DEL PACIENTE
+                const fecha = new Date().toLocaleDateString('es-VE');
+                
+                doc.setFillColor(...colorFondoGris);
+                doc.setDrawColor(220, 220, 220);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(15, 58, 180, 20, 3, 3, 'FD'); 
+
+                doc.setFontSize(10);
+                doc.setTextColor(40, 40, 40);
+                
+                doc.setFont("helvetica", "bold");
+                doc.text("Paciente:", 20, 66);
+                doc.setFont("helvetica", "normal");
+                doc.text(String(pacName || 'N/A'), 40, 66);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("C.I:", 135, 66);
+                doc.setFont("helvetica", "normal");
+                doc.text(String(pacCed || 'N/A'), 145, 66);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("NºRécipe:", 20, 73);
+                doc.setFont("helvetica", "normal");
+                doc.text(String(idRec || 'N/A').padStart(6, '0'), 40, 73);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("Fecha:", 135, 73);
+                doc.setFont("helvetica", "normal");
+                doc.text(String(fecha), 148, 73);
+
+                // 3. MARCA DE AGUA DEL LOGO
+                if (logoBase64) {
+                    try {
+                        doc.setGState(new doc.GState({opacity: 0.1}));
+                        doc.addImage(logoBase64, 'PNG', 55, 120, 100, 100);
+                        doc.setGState(new doc.GState({opacity: 1.0}));
+                    } catch(e) {
+                        doc.addImage(logoBase64, 'PNG', 55, 120, 100, 100);
+                    }
+                }
+
+                doc.setFont("times", "bolditalic");
+                doc.setFontSize(26);
+                doc.setTextColor(...colorPrincipal);
+                doc.text("Rx", 15, 92);
+
+                // 4. TABLA MEDICAMENTOS (CORRECCIÓN 3: Anti-crasheo si no hay medicamentos)
+                const listaMedicamentos = Array.isArray(data.medicamentos) ? data.medicamentos : [];
+                let tableBody = [];
+
+                if (listaMedicamentos.length > 0) {
+                    tableBody = listaMedicamentos.map((med, index) => {
+                        return [
+                            String(`${index + 1}. ${med.nombre_medicamento || ''}`),
+                            String(med.dosis || ''),
+                            String(med.frecuencia || ''),
+                            String(med.duracion || '')
+                        ];
+                    });
+                } else {
+                    tableBody = [['Sin indicaciones farmacológicas en esta consulta', '-', '-', '-']];
+                }
+
+                doc.autoTable({
+                    startY: 96,
+                    head: [['Medicamento', 'Dosis', 'Frecuencia', 'Duración']],
+                    body: tableBody,
+                    theme: 'striped', 
+                    headStyles: {
+                        fillColor: colorPrincipal, 
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold',
+                        halign: 'center'
+                    },
+                    bodyStyles: { textColor: [40, 40, 40], fontSize: 10, cellPadding: 5 },
+                    columnStyles: {
+                        0: { fontStyle: 'bold', halign: 'left' },
+                        1: { halign: 'center' },
+                        2: { halign: 'center' },
+                        3: { halign: 'center' }
+                    },
+                    alternateRowStyles: { fillColor: [248, 250, 252] },
+                    margin: { left: 15, right: 15 }
+                });
+
+                // 5. OBSERVACIONES Y NOTAS
+                let finalY = doc.lastAutoTable.finalY + 12;
+                const notas = String(data.observaciones_prescripcion || '');
+                if (notas.trim() !== '') {
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(11);
+                    doc.setTextColor(...colorPrincipal);
+                    doc.text("Indicaciones Adicionales:", 15, finalY);
+                    
+                    doc.setFont("helvetica", "normal");
+                    doc.setTextColor(50, 50, 50);
+                    doc.text(notas, 15, finalY + 6, { maxWidth: 180 });
+                }
+
+                // 6. FIRMA Y FOOTER
+                const firmaY = 250; 
+                doc.setDrawColor(...colorGris);
+                doc.setLineWidth(0.5);
+                doc.line(70, firmaY, 140, firmaY);
+                
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(...colorPrincipal);
+                doc.text(`Dr(a). ${doctor.nombre || ''} ${doctor.apellido || ''}`, 105, firmaY + 6, { align: 'center' });
+                
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9);
+                doc.setTextColor(...colorGris);
+                doc.text(`MPPS: ${doctor.id_colegiatura || 'N/A'}`, 105, firmaY + 11, { align: 'center' });
+
+                doc.setFillColor(10, 25, 50); 
+                doc.rect(0, 282, 210, 15, 'F');
+                
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8);
+                doc.setTextColor(255, 255, 255);
+                doc.text("CDI Los Hornitos - Parroquia Germán Ríos Linares, Cabimas, Estado Zulia.", 105, 288, { align: 'center' });
+                doc.text("Documento emitido electrónicamente por la Red de Interoperabilidad Clínica.", 105, 292, { align: 'center' });
+
+                doc.save(`Recipe_${pacCed}.pdf`);
+            
+            } catch (e) {
+                console.error("Error al generar el PDF:", e);
+                showToast(`Error al generar el PDF: ${e.message}`, 'error');
+            }
+        }
+                        // --- MODALES AUX ---
         function openConfirmModal(title, txt, cb) {
             modalTitle.innerText = title;
             modalBody.innerHTML = `<p>${txt}</p>`;

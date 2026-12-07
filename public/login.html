@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-g">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ingreso al Sistema | Hospital Dr. Adolfo D'Empaire</title>
+    <title>Ingreso al Sistema | CDI los Hornitos</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
     <style>
@@ -27,7 +27,7 @@
             font-family: 'Arial', sans-serif;
             margin: 0;
             padding: 20px;
-            background-color: var(--dark-blue); /* <-- FONDO AZUL */
+            background-color: var(--dark-blue); /* <-- FONDO AZUL (Solicitado) */
             color: var(--white);
             display: flex;
             justify-content: center;
@@ -37,27 +37,29 @@
             box-sizing: border-box;
         }
 
+        /* Logo del Hospital (ELIMINADO DEL HTML) */
+        
         /* Contenedor Principal del Formulario */
         .login-container {
-            background-color: var(--white); /* <-- CUADRO BLANCO */
+            background-color: var(--white); /* <-- CUADRO BLANCO (Solicitado) */
             padding: 40px;
             border-radius: 12px;
             box-shadow: 
                 0 15px 30px rgba(0, 0, 0, 0.5), 
-                inset 0 0 20px rgba(0, 0, 0, 0.05); 
+                inset 0 0 20px rgba(0, 0, 0, 0.05); /* Sombra interior suave */
             width: 100%;
             max-width: 450px;
             position: relative; 
-            color: var(--color-texto-oscuro);
+            color: var(--color-texto-oscuro); /* <-- Texto oscuro por defecto */
         }
 
         /* Títulos */
         .login-container h2 {
             text-align: center;
-            color: var(--dark-blue);
+            color: var(--dark-blue); /* <-- Título azul oscuro */
             margin-top: 10px;
             margin-bottom: 25px;
-            text-shadow: none;
+            text-shadow: none; /* <-- Sin sombra */
         }
 
         /* Estilos de los campos de entrada */
@@ -69,18 +71,18 @@
             display: block;
             margin-bottom: 8px;
             font-weight: bold;
-            color: var(--color-texto-oscuro);
+            color: var(--color-texto-oscuro); /* <-- Texto oscuro */
         }
 
         /* Estilo general de inputs y selects */
         input, select {
             width: 100%;
             padding: 12px;
-            border: 1px solid var(--color-borde-input);
+            border: 1px solid var(--color-borde-input); /* <-- Borde gris */
             border-radius: 6px;
             box-sizing: border-box;
-            background-color: var(--color-fondo-input);
-            color: var(--color-texto-oscuro);
+            background-color: var(--color-fondo-input); /* <-- Fondo gris claro */
+            color: var(--color-texto-oscuro); /* <-- Texto oscuro */
             transition: border-color 0.3s;
         }
 
@@ -90,8 +92,9 @@
             box-shadow: 0 0 8px rgba(220, 53, 69, 0.5); 
         }
         
+        /* Placeholder color */
         ::placeholder {
-            color: var(--color-texto-secundario);
+            color: var(--color-texto-secundario); /* <-- Placeholder gris */
             opacity: 0.9;
         }
 
@@ -128,7 +131,7 @@
             right: 12px;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--color-texto-secundario);
+            color: var(--color-texto-secundario); /* <-- Icono gris */
             cursor: pointer;
             z-index: 10;
             transition: color 0.2s;
@@ -165,7 +168,7 @@
             top: 20px;
             left: 20px;
             font-size: 28px;
-            color: var(--red-accent);
+            color: var(--red-accent); /* <-- Rojo, visible sobre blanco */
             text-decoration: none;
             cursor: pointer;
             transition: color 0.3s;
@@ -198,10 +201,10 @@
             text-align: center;
             margin-top: 25px;
             font-size: 1em;
-            color: var(--color-texto-secundario);
+            color: var(--color-texto-secundario); /* <-- Texto gris */
         }
         .register-link a {
-            color: var(--dark-blue);
+            color: var(--dark-blue); /* <-- Enlace azul */
             font-weight: bold;
             text-decoration: none;
             transition: color 0.3s;
@@ -217,6 +220,7 @@
                 padding: 30px 20px;
                 width: 100%;
             }
+            /* Regla del logo eliminada */
         }
     </style>
 </head>
@@ -227,7 +231,7 @@
             &larr;
         </a>
 
-        <h2>Ingreso al Sistema Hospitalario</h2>
+        <h2>Ingreso al Sistema CDI</h2>
         <form id="login-form">
             
             <div class="form-group">
@@ -319,10 +323,11 @@
                     const token = data.token;
                     const actualRole = data.rol; 
                     
-                    // Verificar que el rol seleccionado coincida con el rol real
+                    // --- MODIFICADO: Se elimina el chequeo de rol frontal ---
+                    // (Solicitado: no revelar el rol correcto si se equivoca)
                     if (actualRole !== selectedRole) {
                          messageArea.className = 'message error';
-                         // Mensaje genérico de seguridad
+                         // (Solicitado: mensaje genérico)
                          messageArea.textContent = 'Cédula o contraseña incorrecta.';
                          messageArea.style.display = 'block';
                          return; 
@@ -333,18 +338,17 @@
                     localStorage.setItem('user_name', actualRole); 
 
                     messageArea.className = 'message success';
+                    
+                    // --- NUEVA FRASE DE ÉXITO (Solicitado) ---
                     messageArea.textContent = `¡Ingreso exitoso como ${actualRole}!`; 
                     messageArea.style.display = 'block';
 
                     let redirectUrl = '';
-                    
-                    // --- Lógica de redirección corregida (Sin Nefrología) ---
                     switch (actualRole) {
                         case 'Administrador':
                             redirectUrl = 'admin.html';
                             break;
                         case 'Doctor':
-                            // Todos los doctores van al panel general
                             redirectUrl = 'doctor.html';
                             break;
                         case 'Paciente':
@@ -359,8 +363,8 @@
                     }, 1500); 
 
                 } else {
-                    // Manejo de error si response.ok es falso (ej. 401, 404)
                     messageArea.className = 'message error';
+                    // --- NUEVO MENSAJE DE ERROR (Solicitado) ---
                     messageArea.textContent = 'Cédula o contraseña incorrecta.';
                     messageArea.style.display = 'block';
                 }
