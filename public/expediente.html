@@ -50,7 +50,7 @@
             background-color: #1565C0; 
             border-left: 5px solid var(--color-acento);
         }
-        .logout-menu-item { background-color: #8D021F !important; margin-top: 30px;}
+        .logout-menu-item { background-color: #8D021F !important; margin-top: 30px; }
         .logout-menu-item:hover { background-color: var(--color-acento) !important; }
 
         /* Contenido Principal */
@@ -118,7 +118,7 @@
             .overlay.open {
                 display: block;
             }
-            .ece-dashboard { /* Ajuste del dashboard en móvil */
+            .ece-dashboard {
                 grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
             }
             .dashboard-item {
@@ -126,7 +126,7 @@
                 font-size: 0.9em !important;
             }
             .form-grid {
-                 grid-template-columns: 1fr !important;
+                grid-template-columns: 1fr !important;
             }
         }
         
@@ -171,7 +171,7 @@
         }
         #modal-content {
             background: white; padding: 30px; border-radius: 10px;
-            width: 90%; max-width: 700px; /* Más ancho para el historial */
+            width: 90%; max-width: 700px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             animation: fadeIn 0.3s ease-out;
             max-height: 80vh;
@@ -187,12 +187,12 @@
             font-size: 1.1em;
         }
         #modal-body h3 {
-             color: var(--color-principal); margin-top: 20px; 
-             border-bottom: 1px solid #ccc; padding-bottom: 5px;
+            color: var(--color-principal); margin-top: 20px; 
+            border-bottom: 1px solid #ccc; padding-bottom: 5px;
         }
-         #modal-body h3:first-of-type {
-             margin-top: 0;
-         }
+        #modal-body h3:first-of-type {
+            margin-top: 0;
+        }
         #modal-body h3 i {
             margin-right: 8px;
         }
@@ -202,12 +202,12 @@
             display: inline-block;
         }
         #modal-body h3.emergencia {
-             color: var(--color-acento);
+            color: var(--color-acento);
         }
         
-        /* --- ESTILOS DEL ECE DASHBOARD (BASADO EN TU IMAGEN) --- */
+        /* --- ESTILOS DEL ECE DASHBOARD --- */
         #ece-dashboard-container {
-            display: none; /* Oculto hasta que se seleccione paciente */
+            display: none;
             background: white;
             padding: 20px;
             border-radius: 8px;
@@ -319,11 +319,11 @@
             <a href="#" class="logout-menu-item" onclick="logout()">
                 <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
             </a>
-            </div>
+        </div>
 
         <div id="main-content">
             <div id="content-area">
-                </div>
+            </div>
         </div>
     </div>
 
@@ -331,7 +331,7 @@
         <div id="modal-content" onclick="event.stopPropagation();">
             <h2 id="modal-title">Detalle</h2>
             <div id="modal-body">
-                </div>
+            </div>
             <button class="btn-rojo" style="margin-top: 20px;" onclick="closeModal()">Cerrar</button>
         </div>
     </div>
@@ -342,14 +342,14 @@
 
 
     <script>
-        const API_BASE = 'http://localhost:3000/api/doctor';
+        const API_BASE = '/api/doctor';
         const contentArea = document.getElementById('content-area');
         let doctorProfileData = null; // Variable global para guardar datos del perfil
         let ece_current_patient_id = null; // ID del paciente seleccionado en el ECE
         let ece_current_patient_name = ""; // Nombre del paciente seleccionado en el ECE
         let ece_patient_visits = []; // Almacena las visitas del paciente
         
-        // --- DECLARACIONES DE MODAL (Arreglo de error 'already declared') ---
+        // --- DECLARACIONES DE MODAL ---
         const modal = document.getElementById('modal-backdrop');
         const modalTitle = document.getElementById('modal-title');
         const modalBody = document.getElementById('modal-body');
@@ -405,7 +405,7 @@
                 
                 const contentType = response.headers.get("content-type");
                 if (response.status === 404) {
-                     throw new Error(`Error 404: No se encontró la ruta API (${endpoint}). Revise server.js.`);
+                    throw new Error(`Error 404: No se encontró la ruta API (${endpoint}). Revise server.js.`);
                 }
                 
                 let result;
@@ -417,9 +417,9 @@
                 }
 
                 if (response.status === 401 || response.status === 403) {
-                     showToast(result.message || 'Sesión expirada.', 'error');
-                     setTimeout(logout, 1500);
-                     throw new Error('Unauthorized');
+                    showToast(result.message || 'Sesión expirada.', 'error');
+                    setTimeout(logout, 1500);
+                    throw new Error('Unauthorized');
                 }
                 if (!response.ok) throw new Error(result.msg || result.message || `Error de API`);
                 return result;
@@ -432,7 +432,7 @@
             }
         }
         
-        // --- NUEVO: Fetch para Subir Archivos (FormData) ---
+        // --- Fetch para Subir Archivos (FormData) ---
         async function apiFetchFile(endpoint, formData) {
             const token = localStorage.getItem('token');
             try {
@@ -440,14 +440,13 @@
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`
-                        // NO se pone 'Content-Type'
                     },
                     body: formData
                 });
                 
                 const contentType = response.headers.get("content-type");
                 if (response.status === 404) {
-                     throw new Error(`Error 404: No se encontró la ruta API (${endpoint}). Revise server.js.`);
+                    throw new Error(`Error 404: No se encontró la ruta API (${endpoint}). Revise server.js.`);
                 }
                 
                 let result;
@@ -459,14 +458,14 @@
                 }
 
                 if (response.status === 401 || response.status === 403) {
-                     showToast(result.message || 'Sesión expirada.', 'error');
-                     setTimeout(logout, 1500);
-                     throw new Error('Unauthorized');
+                    showToast(result.message || 'Sesión expirada.', 'error');
+                    setTimeout(logout, 1500);
+                    throw new Error('Unauthorized');
                 }
                 if (!response.ok) throw new Error(result.msg || result.message || `Error de API`);
                 return result;
             } catch (error) {
-                 if (error.message !== 'Unauthorized') {
+                if (error.message !== 'Unauthorized') {
                     console.error(`Error en API FetchFile (${endpoint}):`, error);
                     showToast(`Error: ${error.message}`, 'error');
                 }
@@ -477,10 +476,7 @@
         // Cargar Perfil del Doctor (Solo para el sidebar)
         async function loadDoctorProfile() {
             try {
-                // Hacemos la llamada a la API de doctor.html
-                const perfil = await (await fetch('/api/doctor/perfil', {
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-                })).json();
+                const perfil = await apiFetch('/perfil');
 
                 if (!perfil.nombre) throw new Error('No se pudo cargar el perfil');
                 
@@ -496,7 +492,7 @@
 
         // --- SECCIÓN ECE: Carga Principal ---
         async function loadHistorialClinico() {
-             let html = `
+            let html = `
                 <h1><i class="fas fa-book-medical"></i> Expediente Clínico Electrónico</h1>
                 
                 <div class="form-container" style="max-width: 100%; margin-bottom: 20px;">
@@ -520,7 +516,7 @@
                             <span>Visitas Médicas</span>
                         </div>
                         
-                         <div class="dashboard-item" onclick="loadEceAlergias()">
+                        <div class="dashboard-item" onclick="loadEceAlergias()">
                             <i class="fas fa-allergies"></i>
                             <span>Alergias</span>
                         </div>
@@ -534,20 +530,20 @@
                             <i class="fas fa-users"></i>
                             <span>Hist. Familiar</span>
                         </div>
-                         <div class="dashboard-item" onclick="loadEceCirugias()">
+                        <div class="dashboard-item" onclick="loadEceCirugias()">
                             <i class="fas fa-procedures"></i>
                             <span>Cirugías</span>
                         </div>
-                         
-                         <div class="dashboard-item" onclick="loadEceExamen('laboratorios', 'Laboratorio')">
+                        
+                        <div class="dashboard-item" onclick="loadEceExamen('laboratorios', 'Laboratorio')">
                             <i class="fas fa-vial"></i>
                             <span>Laboratorio</span>
                         </div>
-                         <div class="dashboard-item" onclick="loadEceExamen('radiologias', 'Radiología')">
+                        <div class="dashboard-item" onclick="loadEceExamen('radiologias', 'Radiología')">
                             <i class="fas fa-x-ray"></i>
                             <span>Radiología</span>
                         </div>
-                         <div class="dashboard-item" onclick="loadEceExamen('laboratorios', 'Patología')">
+                        <div class="dashboard-item" onclick="loadEceExamen('laboratorios', 'Patología')">
                             <i class="fas fa-microscope"></i>
                             <span>Patología</span>
                         </div>
@@ -572,7 +568,7 @@
                     </option>`;
                 });
             } catch (e) {
-                 document.getElementById('ece-paciente-select').innerHTML = '<option value="">Error al cargar pacientes</option>';
+                document.getElementById('ece-paciente-select').innerHTML = '<option value="">Error al cargar pacientes</option>';
             }
         }
         
@@ -585,7 +581,7 @@
             }
             container.style.display = 'block';
             ece_current_patient_id = patientId;
-            ece_current_patient_name = patientName.split('(')[0].trim(); // Guarda solo el nombre
+            ece_current_patient_name = patientName.split('(')[0].trim();
             document.getElementById('ece-patient-name').innerText = `Expediente de: ${ece_current_patient_name}`;
             
             try {
@@ -610,7 +606,7 @@
 
         // --- LÓGICA DEL MODAL (Opción 1: Antecedentes) ---
         async function viewAntecedentes(id_paciente, nombre) {
-            if(!id_paciente) return showToast('Por favor, seleccione un paciente primero.', 'error');
+            if (!id_paciente) return showToast('Por favor, seleccione un paciente primero.', 'error');
             openModal(`Antecedentes de: ${nombre}`, '<p>Cargando antecedentes...</p>');
             
             try {
@@ -664,7 +660,7 @@
                 <p><strong>Temp:</strong> ${visita.temperatura_c || 'N/R'} °C</p>
                 <p><strong>Peso/Talla:</strong> ${visita.peso_kg || 'N/R'} Kg / ${visita.talla_cm || 'N/R'} cm</p>
                 
-                <h3 class="emergencia"><i class="fas fa-file-prescription"></i> Récipē Asociado</h3>
+                <h3 class="emergencia"><i class="fas fa-file-prescription"></i> Récipe Asociado</h3>
             `;
 
             if (!tienePrescripcion) {
@@ -676,7 +672,7 @@
             try {
                 const detalles = await apiFetch(`/prescripcion/${visita.id_visita}`);
                 if (detalles.message || detalles.length === 0) {
-                     bodyHtml += `<p>No se encontraron detalles de la prescripción.</p>`;
+                    bodyHtml += `<p>No se encontraron detalles de la prescripción.</p>`;
                 } else {
                     bodyHtml += '<table style="width:100%;">';
                     detalles.forEach(med => {
@@ -690,12 +686,12 @@
                         `;
                     });
                     bodyHtml += '</table>';
-                    if(detalles[0] && detalles[0].observaciones) {
-                         bodyHtml += `<p style="margin-top:10px;"><strong>Observaciones:</strong> ${detalles[0].observaciones}</p>`;
+                    if (detalles[0] && detalles[0].observaciones) {
+                        bodyHtml += `<p style="margin-top:10px;"><strong>Observaciones:</strong> ${detalles[0].observaciones}</p>`;
                     }
                 }
             } catch (error) {
-                 bodyHtml += `<p style="color: red;">Error al cargar el récipe: ${error.message}</p>`;
+                bodyHtml += `<p style="color: red;">Error al cargar el récipe: ${error.message}</p>`;
             }
             
             openModal(`Detalle de Visita (ID: ${visita.id_visita})`, bodyHtml);
@@ -703,11 +699,10 @@
         
         // --- LÓGICA DEL MODAL (Opción 3: Visitas Anteriores) ---
         async function loadEceVisitas() {
-            if(!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
+            if (!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
             openModal(`Visitas Anteriores de: ${ece_current_patient_name}`, '<p>Cargando visitas...</p>');
             
             try {
-                // ece_patient_visits ya fue cargada por loadEceData()
                 const visitas = ece_patient_visits;
                 if (visitas.length === 0) {
                     modalBody.innerHTML = '<table><tbody><tr><td class="empty-table">Este paciente no tiene visitas registradas.</td></tr></tbody></table>';
@@ -726,7 +721,7 @@
                 `;
                 visitas.forEach(v => {
                     const fecha = new Date(v.fecha_visita).toLocaleString('es-VE');
-                    const visitaJson = JSON.stringify(v); 
+                    const visitaJson = JSON.stringify(v).replace(/'/g, "&#39;"); 
                     
                     tableHtml += `
                         <tr>
@@ -743,12 +738,12 @@
                 tableHtml += '</tbody></table>';
                 modalBody.innerHTML = tableHtml;
                 
-            } catch(e) { modalBody.innerHTML = `<p style="color:red;">${e.message}</p>`; }
+            } catch (e) { modalBody.innerHTML = `<p style="color:red;">${e.message}</p>`; }
         }
 
         // --- LÓGICA DEL MODAL (Opción 4: Alergias) ---
         async function loadEceAlergias() {
-            if(!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
+            if (!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
             
             let modalHtml = `
                 <div class="form-container" style="box-shadow: none; padding: 0; max-width: 100%;">
@@ -804,7 +799,7 @@
                 });
                 tableHtml += '</tbody></table>';
                 listDiv.innerHTML = tableHtml;
-            } catch(e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
+            } catch (e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
         }
         
         async function handleSaveAlergia(e) {
@@ -818,8 +813,8 @@
             try {
                 await apiFetch('/paciente/alergias', { method: 'POST', body: JSON.stringify(data) });
                 showToast('Alergia registrada.', 'success');
-                loadEceAlergias(); // Recargar la lista
-            } catch(e) { showToast(`Error: ${e.message}`, 'error'); }
+                loadEceAlergias();
+            } catch (e) { showToast(`Error: ${e.message}`, 'error'); }
         }
         
         async function handleDeleteAlergia(id_alergia) {
@@ -827,16 +822,16 @@
             try {
                 await apiFetch(`/alergias/${id_alergia}`, { method: 'DELETE' });
                 showToast('Alergia eliminada.', 'success');
-                loadEceAlergias(); // Recargar
-            } catch(e) { showToast(`Error: ${e.message}`, 'error'); }
+                loadEceAlergias();
+            } catch (e) { showToast(`Error: ${e.message}`, 'error'); }
         }
         
         // --- LÓGICA DEL MODAL (Opción 5: Vacunas) ---
-         async function loadEceVacunas() {
-            if(!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
+        async function loadEceVacunas() {
+            if (!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
             
             let modalHtml = `
-                 <div class="form-container" style="box-shadow: none; padding: 0; max-width: 100%;">
+                <div class="form-container" style="box-shadow: none; padding: 0; max-width: 100%;">
                     <form id="form-add-vacuna">
                         <h3>Registrar Vacuna</h3>
                         <label for="vacuna-nombre">Nombre:</label>
@@ -869,7 +864,6 @@
                         <thead><tr><th>Vacuna</th><th>Dosis</th><th>Fecha</th><th>Acción</th></tr></thead>
                         <tbody>
                 `;
-                // CORRECCIÓN: Eliminado 'lote' de la tabla
                 vacunas.forEach(v => {
                     tableHtml += `
                         <tr>
@@ -886,7 +880,7 @@
                 });
                 tableHtml += '</tbody></table>';
                 listDiv.innerHTML = tableHtml;
-            } catch(e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
+            } catch (e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
         }
         
         async function handleSaveVacuna(e) {
@@ -895,14 +889,13 @@
                 fk_paciente: ece_current_patient_id,
                 nombre_vacuna: document.getElementById('vacuna-nombre').value,
                 dosis: document.getElementById('vacuna-dosis').value,
-                // 'lote' eliminado
                 fecha_aplicacion: document.getElementById('vacuna-fecha').value,
             };
             try {
                 await apiFetch('/paciente/vacunas', { method: 'POST', body: JSON.stringify(data) });
                 showToast('Vacuna registrada.', 'success');
-                loadEceVacunas(); // Recargar
-            } catch(e) { showToast(`Error: ${e.message}`, 'error'); }
+                loadEceVacunas();
+            } catch (e) { showToast(`Error: ${e.message}`, 'error'); }
         }
 
         async function handleDeleteVacuna(id_vacuna) {
@@ -910,13 +903,13 @@
             try {
                 await apiFetch(`/vacunas/${id_vacuna}`, { method: 'DELETE' });
                 showToast('Registro eliminado.', 'success');
-                loadEceVacunas(); // Recargar
-            } catch(e) { showToast(`Error: ${e.message}`, 'error'); }
+                loadEceVacunas();
+            } catch (e) { showToast(`Error: ${e.message}`, 'error'); }
         }
         
         // --- LÓGICA DEL MODAL (Opción 6: Hist. Familiar) ---
         async function loadEceFamiliares() {
-            if(!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
+            if (!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
             
             let modalHtml = `
                 <div class="form-container" style="box-shadow: none; padding: 0; max-width: 100%;">
@@ -973,7 +966,7 @@
                 });
                 tableHtml += '</tbody></table>';
                 listDiv.innerHTML = tableHtml;
-            } catch(e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
+            } catch (e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
         }
 
         async function handleSaveFamiliar(e) {
@@ -987,8 +980,8 @@
             try {
                 await apiFetch('/paciente/familiares', { method: 'POST', body: JSON.stringify(data) });
                 showToast('Antecedente familiar registrado.', 'success');
-                loadEceFamiliares(); // Recargar
-            } catch(e) { showToast(`Error: ${e.message}`, 'error'); }
+                loadEceFamiliares();
+            } catch (e) { showToast(`Error: ${e.message}`, 'error'); }
         }
 
         async function handleDeleteFamiliar(id) {
@@ -996,13 +989,13 @@
             try {
                 await apiFetch(`/familiares/${id}`, { method: 'DELETE' });
                 showToast('Antecedente eliminado.', 'success');
-                loadEceFamiliares(); // Recargar
-            } catch(e) { showToast(`Error: ${e.message}`, 'error'); }
+                loadEceFamiliares();
+            } catch (e) { showToast(`Error: ${e.message}`, 'error'); }
         }
 
         // --- LÓGICA DEL MODAL (Opción 7: Cirugías) ---
         async function loadEceCirugias() {
-            if(!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
+            if (!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
             
             let modalHtml = `
                 <div class="form-container" style="box-shadow: none; padding: 0; max-width: 100%;">
@@ -1055,7 +1048,7 @@
                 });
                 tableHtml += '</tbody></table>';
                 listDiv.innerHTML = tableHtml;
-            } catch(e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
+            } catch (e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
         }
         
         async function handleSaveCirugia(e) {
@@ -1068,11 +1061,10 @@
                 informe_operatorio: document.getElementById('cir-informe').value,
             };
             try {
-                // Esta llamada funciona porque tu server.js ahora usa 'fk_doctor_cirujano'
                 await apiFetch('/paciente/cirugias', { method: 'POST', body: JSON.stringify(data) });
                 showToast('Cirugía registrada.', 'success');
-                loadEceCirugias(); // Recargar
-            } catch(e) { showToast(`Error: ${e.message}`, 'error'); }
+                loadEceCirugias();
+            } catch (e) { showToast(`Error: ${e.message}`, 'error'); }
         }
 
         async function handleDeleteCirugia(id) {
@@ -1080,18 +1072,16 @@
             try {
                 await apiFetch(`/cirugias/${id}`, { method: 'DELETE' });
                 showToast('Registro eliminado.', 'success');
-                loadEceCirugias(); // Recargar
-            } catch(e) { showToast(`Error: ${e.message}`, 'error'); }
+                loadEceCirugias();
+            } catch (e) { showToast(`Error: ${e.message}`, 'error'); }
         }
         
         // --- LÓGICA DEL MODAL (Opción 8 y 9: Laboratorio/Radiología/Patología) ---
-        // (Función unificada y corregida)
         async function loadEceExamen(endpoint, tipoHeader = '') {
             if (!ece_current_patient_id) return showToast('Por favor, seleccione un paciente primero.', 'error');
             
             let titulo = tipoHeader || (endpoint === 'laboratorios' ? 'Laboratorio' : 'Radiología');
 
-            // Generar el <select> de visitas
             let visitasOptions = '<option value="">Vincular a una visita...</option>';
             if (ece_patient_visits.length === 0) {
                 visitasOptions = '<option value="">No hay visitas para vincular</option>';
@@ -1103,16 +1093,15 @@
                 });
             }
 
-            // Campos específicos para Radio/Lab
             let camposEspecificos = '';
             if (endpoint === 'laboratorios') {
                 camposEspecificos = `
                     <label for="examen-nombre">Nombre del Examen:</label>
                     <input type="text" id="examen-nombre" placeholder="Ej: Hematología Completa" required>
                     <label for="examen-resultado">Resultado (o informe resumido):</label>
-                    <textarea id="examen-resultado" placeholder="Valores principales o "Ver adjunto"..."></textarea>
+                    <textarea id="examen-resultado" placeholder="Valores principales o 'Ver adjunto'..."></textarea>
                 `;
-            } else { // Radiologias
+            } else {
                 camposEspecificos = `
                     <label for="examen-nombre">Nombre del Estudio:</label>
                     <input type="text" id="examen-nombre" placeholder="Ej: Rayos X de Tórax AP/L" required>
@@ -1142,13 +1131,10 @@
             `;
             openModal(`Exámenes de ${titulo} de: ${ece_current_patient_name}`, modalHtml);
 
-            // Asignar el listener al formulario
             document.getElementById('form-add-examen').onsubmit = (e) => handleSaveExamen(e, endpoint, tipoHeader);
             
-            // Cargar la lista
             const listDiv = document.getElementById('ece-examen-list');
             try {
-                // Llama al endpoint en PLURAL
                 const data = await apiFetch(`/paciente/${ece_current_patient_id}/${endpoint}`);
                 if (data.length === 0) {
                     listDiv.innerHTML = '<table><tbody><tr><td class="empty-table">No hay exámenes registrados.</td></tr></tbody></table>';
@@ -1178,7 +1164,7 @@
                 });
                 tableHtml += '</tbody></table>';
                 listDiv.innerHTML = tableHtml;
-            } catch(e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
+            } catch (e) { listDiv.innerHTML = `<p style="color:red;">${e.message}</p>`; }
         }
 
         // --- Manejador ÚNICO para subida de exámenes (Lab/Radio) ---
@@ -1199,7 +1185,7 @@
             if (endpoint === 'laboratorios') {
                 formData.append('nombre_examen', form.querySelector('#examen-nombre').value);
                 formData.append('resultado', form.querySelector('#examen-resultado').value);
-            } else { // Radiologias
+            } else {
                 formData.append('nombre_estudio', form.querySelector('#examen-nombre').value);
                 formData.append('informe_radiologico', form.querySelector('#examen-informe').value);
             }
@@ -1209,35 +1195,25 @@
             }
 
             try {
-                // Llama al endpoint en PLURAL (ej: /paciente/laboratorios)
                 await apiFetchFile(`/paciente/${endpoint}`, formData);
                 showToast(`Examen guardado.`, 'success');
-                
-                // Recarga el modal correspondiente
                 loadEceExamen(endpoint, tipoHeader);
-                
-            } catch(e) {
+            } catch (e) {
                 showToast(`Error al guardar: ${e.message}`, 'error');
             }
         }
         
         // --- LÓGICA DEL MODAL (Opción 10: Exportar Datos "HL7") ---
         async function exportarDatosHL7(id_paciente) {
-            if(!id_paciente) return showToast('Por favor, seleccione un paciente primero.', 'error');
+            if (!id_paciente) return showToast('Por favor, seleccione un paciente primero.', 'error');
             
             showToast('Generando exportación de datos... Espere por favor.', 'success');
             
             try {
-                // 1. Llamar a la API que compila todos los datos
                 const datosCompletos = await apiFetch(`/paciente/${id_paciente}/exportar-datos`);
-                
-                // 2. Convertir el JSON a un string
-                const jsonString = JSON.stringify(datosCompletos, null, 2); // 'null, 2' lo formatea bonito
-                
-                // 3. Crear un Blob (un archivo en memoria)
+                const jsonString = JSON.stringify(datosCompletos, null, 2);
                 const blob = new Blob([jsonString], { type: 'application/json' });
                 
-                // 4. Crear un enlace <a> falso para iniciar la descarga
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -1245,17 +1221,15 @@
                 document.body.appendChild(a);
                 a.click();
                 
-                // 5. Limpiar
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
                 
                 showToast('Datos exportados a JSON exitosamente.', 'success');
 
-            } catch(e) {
+            } catch (e) {
                 showToast(`Error al exportar datos: ${e.message}`, 'error');
             }
         }
-
     </script>
 </body>
 </html>
