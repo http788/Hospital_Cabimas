@@ -11,11 +11,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
-    #sidebar a i {
-    margin-right: 12px; 
-    width: 25px; 
-    text-align: center;
-}
+        #sidebar a i {
+            margin-right: 12px; 
+            width: 25px; 
+            text-align: center;
+        }
         /* --- ESTILOS CSS --- */
         :root {
             --color-principal: #0D47A1;
@@ -51,7 +51,7 @@
         }
         #sidebar a:hover { background-color: #1565C0; }
         #sidebar a.active { background-color: #1976D2; border-left: 5px solid var(--color-acento); box-shadow: inset 3px 0 8px rgba(0,0,0,0.2); }
-        .logout-menu-item { background-color: #8D021F !important; margin-top: 30px;}
+        .logout-menu-item { background-color: #8D021F !important; margin-top: 30px; }
         .logout-menu-item:hover { background-color: var(--color-acento) !important; }
 
         /* Contenido Principal */
@@ -77,13 +77,17 @@
         .btn-rojo, .btn-principal, .btn-submit-presc { padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: white; display: inline-block; box-shadow: 0 4px 8px rgba(0,0,0,0.15); transition: transform 0.1s; }
         .btn-rojo { background-color: var(--color-acento); }
         .btn-principal { background-color: var(--color-principal); margin-right: 5px; }
-        .btn-rojo:hover, .btn-principal:hover { transform: translateY(-2px); }
+        .btn-submit-presc { background-color: var(--color-acento); font-size: 1.05em; width: 100%; margin-top: 10px; }
+        .btn-rojo:hover, .btn-principal:hover, .btn-submit-presc:hover { transform: translateY(-2px); }
         .btn-rojo-small, .btn-principal-small { padding: 5px 8px; font-size: 0.9em; border-radius: 5px; }
 
+        .table-container { background-color: white; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; background-color: white; box-shadow: 0 8px 16px rgba(0,0,0,0.05); border-radius: 8px; overflow: hidden; }
+        .table-container table { margin-top: 0; box-shadow: none; }
         th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; }
         th { background-color: var(--color-principal); color: var(--color-texto-claro); }
         .empty-table { text-align: center; color: #777; font-style: italic; padding: 20px; }
+        .badge-horario { background-color: #e3f2fd; color: var(--color-principal); padding: 5px 12px; border-radius: 15px; font-weight: bold; display: inline-block; }
         
         /* Formularios */
         .form-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; max-width: 800px; }
@@ -96,6 +100,8 @@
         /* Modal */
         #modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; display: none; justify-content: center; align-items: center; }
         #modal-content { background: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; }
+        #modal-content h3 { color: var(--color-principal); border-bottom: 1px solid #eee; padding-bottom: 6px; }
+        #modal-content h3.emergencia { color: var(--color-acento); }
         #modal-footer { text-align: right; margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
         
         /* Toast */
@@ -129,7 +135,6 @@
             <a href="#" data-section="citas-aceptadas"><i class="fas fa-calendar-check"></i> Citas Aceptadas</a>
             <a href="#" data-section="registrar-visita"><i class="fas fa-file-medical"></i> Registrar Visita</a>
             <a href="expediente.html"><i class="fas fa-book-medical"></i> Expediente Clínico</a>
-            <a href="#" class="link-simple" onclick="loadTriaje(); toggleMenu()"><i class="fas fa-heartbeat"></i> Triaje</a>
             <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
             <a href="#" data-section="configuracion"><i class="fas fa-cog"></i> Configuración</a>
             <a href="#" class="logout-menu-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
@@ -154,16 +159,16 @@
     <div class="overlay" onclick="toggleMenu()"></div>
 
     <script>
-       // --- INICIALIZACIÓN DE LIBRERÍA PDF ---
+        // --- INICIALIZACIÓN DE LIBRERÍA PDF ---
         const { jsPDF } = window.jspdf;
-
-        // CORRECCIÓN 1: Ruta relativa para que funcione en internet sin caerse
-        const API_BASE = '/api/doctor'; 
+        // ----------------------------------------
+    
+        const API_BASE = '/api/doctor';
         const contentArea = document.getElementById('content-area');
-        let doctorProfileData = null; 
-        let currentPrescriptionLines = []; 
+        let doctorProfileData = null; // Variable global para guardar datos del perfil
+        let currentPrescriptionLines = []; // Array para guardar líneas de prescripción
         
-        // --- ELEMENTOS MODAL ---
+        // --- DECLARACIONES DE MODAL ---
         const modal = document.getElementById('modal-backdrop');
         const modalTitle = document.getElementById('modal-title');
         const modalBody = document.getElementById('modal-body');
@@ -176,85 +181,38 @@
             window.location.href = 'login.html';
         }
         
+        // --- Función de Menú Hamburguesa ---
         function toggleMenu() {
             document.getElementById('sidebar').classList.toggle('open');
             document.querySelector('.overlay').classList.toggle('open');
         }
 
+        // --- Función de Notificación Profesional ---
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast-notification');
             toast.textContent = message;
             toast.className = 'show'; 
-            if (type === 'error') toast.classList.add('error');
-            else toast.classList.add('success');
-            setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 3000);
-        }
-
-        // --- FETCH GENÉRICO (CORRECCIÓN 2: Sin usar "..." para evitar el error 'Unexpected token') ---
-        async function apiFetch(endpoint, options = {}) {
-            const token = localStorage.getItem('token');
-            const defaultHeaders = {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            };
-
-            const config = Object.assign({}, options);
-            config.headers = Object.assign({}, defaultHeaders, options.headers || {});
-
-            try {
-                const response = await fetch(`${API_BASE}${endpoint}`, config);
-
-                if (response.status === 401 || response.status === 403) {
-                     showToast('Sesión expirada.', 'error');
-                     setTimeout(logout, 1500);
-                     throw new Error('Unauthorized');
-                }
-                
-                const contentType = response.headers.get("content-type");
-                let result;
-                if (contentType && contentType.indexOf("application/json") !== -1) {
-                    result = await response.json();
-                } else {
-                    result = { message: await response.text() };
-                }
-
-                if (!response.ok) throw new Error(result.msg || result.message || `Error de API`);
-                return result;
-            } catch (error) {
-                if (error.message !== 'Unauthorized') {
-                    console.error(`Error API:`, error);
-                    showToast(`Error: ${error.message}`, 'error');
-                }
-                throw error; 
+            
+            if (type === 'error') {
+                toast.classList.add('error');
+            } else {
+                toast.classList.add('success');
             }
+
+            setTimeout(() => {
+                toast.className = toast.className.replace('show', '');
+            }, 3000);
         }
 
-        // --- HELPER PARA CARGAR EL LOGO AL PDF ---
-        function getBase64Image(imgUrl) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.crossOrigin = 'Anonymous';
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
-                    resolve(canvas.toDataURL('image/png'));
-                };
-                img.onerror = () => resolve(null);
-                img.src = imgUrl;
-            });
-        }
-         // --- INICIALIZACIÓN ---
+        // Verificación de Token
         document.addEventListener('DOMContentLoaded', () => {
             const token = localStorage.getItem('token');
             const userRole = localStorage.getItem('rol');
             
             if (!token || userRole !== 'Doctor') {
-                showToast('Acceso Denegado.', 'error');
+                showToast('Acceso Denegado. Se requiere el rol de Doctor.', 'error');
                 setTimeout(logout, 1500);
-                return;
+                throw new Error("Acceso no autorizado detenido."); 
             }
             
             loadDoctorProfile(); 
@@ -262,56 +220,111 @@
             const urlHash = window.location.hash.substring(1); 
             if (urlHash && document.querySelector(`#sidebar a[data-section="${urlHash}"]`)) {
                 loadSection(urlHash);
-                updateActiveLink(urlHash);
+                document.querySelectorAll('#sidebar a').forEach(l => l.classList.remove('active'));
+                const activeLink = document.querySelector(`#sidebar a[data-section="${urlHash}"]`);
+                if (activeLink) activeLink.classList.add('active');
             } else {
-                loadSection('mi-perfil'); 
+                loadSection('mi-perfil'); // Carga Mi Perfil por defecto
             }
             
             document.querySelectorAll('#sidebar a').forEach(link => {
-                if (link.getAttribute('href') && link.getAttribute('href').includes('.html')) return; // Ignora links externos
+                if (link.getAttribute('href') === 'expediente.html') {
+                    return; 
+                }
+
                 link.addEventListener('click', (e) => {
                     e.preventDefault();
                     if (e.currentTarget.classList.contains('logout-menu-item')) return;
+                    
                     const section = e.currentTarget.getAttribute('data-section');
-                    updateActiveLink(section);
+                    document.querySelectorAll('#sidebar a').forEach(l => l.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
                     loadSection(section);
-                    if (window.innerWidth <= 900) toggleMenu();
+                    
+                    if (window.innerWidth <= 900) {
+                        toggleMenu();
+                    }
                 });
             });
         });
 
-        function updateActiveLink(section) {
-            document.querySelectorAll('#sidebar a').forEach(l => l.classList.remove('active'));
-            const activeLink = document.querySelector(`#sidebar a[data-section="${section}"]`);
-            if(activeLink) activeLink.classList.add('active');
-        }
+        // Fetch Genérico
+        async function apiFetch(endpoint, options = {}) {
+            const token = localStorage.getItem('token');
+            const defaultHeaders = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
 
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    ...options,
+                    headers: { ...defaultHeaders, ...options.headers }
+                });
+
+                const contentType = response.headers.get("content-type");
+                if (response.status === 404) {
+                    throw new Error(`Error 404: No se encontró la ruta API (${endpoint}). Revise server.js.`);
+                }
+                
+                let result;
+                if (contentType && contentType.indexOf("application/json") !== -1) {
+                    result = await response.json();
+                } else {
+                    const errorText = await response.text();
+                    throw new Error(`El servidor devolvió un error inesperado (no-JSON): ${errorText.substring(0, 100)}...`);
+                }
+
+                if (response.status === 401 || response.status === 403) {
+                    showToast(result.message || 'Sesión expirada.', 'error');
+                    setTimeout(logout, 1500);
+                    throw new Error('Unauthorized');
+                }
+                
+                if (!response.ok) {
+                    throw new Error(result.msg || result.message || `Error de API`);
+                }
+                return result;
+            } catch (error) {
+                if (error.message !== 'Unauthorized') {
+                    console.error(`Error en API Fetch (${endpoint}):`, error);
+                    showToast(`Error: ${error.message}`, 'error');
+                }
+                throw error; 
+            }
+        }
+        
+        // Cargar Perfil del Doctor
         async function loadDoctorProfile() {
             try {
                 const perfil = await apiFetch('/perfil');
                 doctorProfileData = perfil; 
+                
                 document.getElementById('doctor-name').textContent = `${perfil.nombre} ${perfil.apellido}`;
                 document.getElementById('doctor-spec').textContent = perfil.especialidad;
+                
                 updatePendingCitasBadge();
+                
             } catch (error) {
-                console.error(error);
+                doctorProfileData = null; 
+                document.getElementById('doctor-name').textContent = "Error al cargar";
+                document.getElementById('doctor-spec').textContent = "Verifique el servidor";
             }
         }
 
-        async function updatePendingCitasBadge() {
-            try {
-                const citas = await apiFetch('/citas/pendientes');
-                document.getElementById('citas-badge').textContent = citas.length;
-            } catch (error) {
-                document.getElementById('citas-badge').textContent = '!'; 
-            }
-        }
-
+        // Cargar Sección Principal
         async function loadSection(section) {
             contentArea.innerHTML = `<h1>Cargando...</h1>`;
-            // Actualizar título móvil
             const link = document.querySelector(`#sidebar a[data-section="${section}"]`);
-            if(link) document.getElementById('mobile-header-title').innerText = link.innerText.replace(/[0-9]/g, '').trim();
+            if (link) {
+                const linkClone = link.cloneNode(true);
+                if (linkClone.querySelector('span')) {
+                    linkClone.querySelector('span').remove();
+                }
+                document.getElementById('mobile-header-title').innerText = linkClone.innerText.trim();
+                
+                window.location.hash = section;
+            }
 
             try {
                 switch (section) {
@@ -324,257 +337,543 @@
                     default: contentArea.innerHTML = '<h1>Sección no encontrada.</h1>';
                 }
             } catch (error) {
-                 console.warn("Error cargando sección");
+                console.warn("La carga de la sección fue detenida por un error previo.");
             }
         }
-
-        // --- SECCIONES ---
-
+        
+        // Actualizar el badge de citas
+        async function updatePendingCitasBadge() {
+            try {
+                const citas = await apiFetch('/citas/pendientes');
+                document.getElementById('citas-badge').textContent = citas.length;
+            } catch (error) {
+                console.warn("Error al actualizar badge:", error.message);
+                document.getElementById('citas-badge').textContent = '!'; 
+            }
+        }
+        
+        // --- SECCIÓN 1: MI PERFIL ---
         async function loadMiPerfil() {
-            if (!doctorProfileData) await loadDoctorProfile();
-            const perfil = doctorProfileData || {};
-            
-            let estadoBadge = `<span style="color: #28A745; background: #e9f7eb; padding: 5px 10px; border-radius: 15px;">${perfil.estado}</span>`;
-            if (perfil.estado !== 'Activo') estadoBadge = `<span style="color: #DC3545; background: #fbe9e7; padding: 5px 10px; border-radius: 15px;">${perfil.estado}</span>`;
-
-            contentArea.innerHTML = `
+            if (!doctorProfileData) {
+                await new Promise(resolve => setTimeout(resolve, 300)); 
+                if (!doctorProfileData) {
+                    contentArea.innerHTML = `<h1><i class="fas fa-user-circle"></i> Mi Perfil Profesional</h1>
+                    <p style="color: var(--color-acento);">No se pudieron cargar los datos del perfil.</p>`;
+                    return;
+                }
+            }
+            const perfil = doctorProfileData;
+            let estadoBadge = '';
+            if (perfil.estado === 'Activo') {
+                estadoBadge = `<span style="color: #28A745; background: #e9f7eb; padding: 5px 10px; border-radius: 15px; font-weight: bold;">${perfil.estado}</span>`;
+            } else if (perfil.estado === 'Pendiente') {
+                estadoBadge = `<span style="color: #FFA000; background: #fff8e1; padding: 5px 10px; border-radius: 15px; font-weight: bold;">${perfil.estado}</span>`;
+            } else {
+                estadoBadge = `<span style="color: #DC3545; background: #fbe9e7; padding: 5px 10px; border-radius: 15px; font-weight: bold;">${perfil.estado || 'Desconocido'}</span>`;
+            }
+            let html = `
                 <h1><i class="fas fa-user-circle"></i> Mi Perfil Profesional</h1>
-                <div class="form-container" style="max-width:100%">
+                <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;">
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px;">
                         <div class="data-group">
                             <h3><i class="fas fa-user"></i> Datos Personales</h3>
-                            <p><strong>Nombre:</strong> ${perfil.nombre} ${perfil.apellido}</p>
+                            <p><strong>Nombre:</strong> ${perfil.nombre}</p>
+                            <p><strong>Apellido:</strong> ${perfil.apellido}</p>
                             <p><strong>Cédula:</strong> ${perfil.cedula}</p>
                             <p><strong>Email:</strong> ${perfil.email}</p>
                         </div>
                         <div class="data-group">
                             <h3><i class="fas fa-briefcase-medical"></i> Datos Profesionales</h3>
                             <p><strong>Especialidad:</strong> ${perfil.especialidad}</p>
-                            <p><strong>ID Colegiatura:</strong> ${perfil.id_colegiatura}</p>
-                            <p><strong>Estado:</strong> ${estadoBadge}</p>
+                            <p><strong>ID Colegiatura (MPPS):</strong> ${perfil.id_colegiatura}</p>
+                            <p><strong>Estado de Cuenta:</strong> ${estadoBadge}</p>
                         </div>
                     </div>
+                    ${perfil.estado === 'Pendiente' ? 
+                        `<div style="margin-top: 30px; padding: 15px; background: #fff8e1; border-left: 5px solid #FFA000; border-radius: 5px; font-weight: bold;">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>Atención:</strong> Su cuenta aún está en estado "Pendiente". Un administrador debe verificar sus credenciales.
+                        </div>` : 
+                        (perfil.estado === 'Activo' ? 
+                        `<div style="margin-top: 30px; padding: 15px; background: #e9f7eb; border-left: 5px solid #28A745; border-radius: 5px; font-weight: bold;">
+                            <i class="fas fa-check-circle"></i> <strong>Estado:</strong> Su cuenta está "Activa".
+                        </div>` : '')
+                    }
                 </div>
             `;
+            contentArea.innerHTML = html;
         }
 
+        // --- SECCIÓN 2: CITAS PENDIENTES ---
         async function loadCitasPendientes() {
             const citas = await apiFetch('/citas/pendientes');
-            let html = `<h1><i class="fas fa-clock"></i> Citas Pendientes</h1>`;
-            if (citas.length === 0) html += '<p class="empty-table">No tiene citas pendientes.</p>';
-            else {
-                html += `<table><thead><tr><th>Paciente</th><th>Fecha</th><th>Motivo</th><th>Acciones</th></tr></thead><tbody>`;
-                citas.forEach(cita => {
-                    html += `<tr>
+            let html = `<h1><i class="fas fa-clock"></i> Citas Pendientes de Aprobación</h1>`;
+            if (citas.length === 0) {
+                html += '<table><tbody><tr><td class="empty-table">No tiene citas pendientes por aprobar.</td></tr></tbody></table>';
+                contentArea.innerHTML = html;
+                return;
+            }
+            html += `
+                <table>
+                    <thead><tr>
+                        <th>Paciente</th><th>Fecha y Hora</th><th>Motivo</th><th>Acciones</th>
+                    </tr></thead>
+                    <tbody>
+            `;
+            citas.forEach(cita => {
+                const fecha = new Date(cita.fecha_hora).toLocaleString('es-VE');
+                html += `
+                    <tr>
                         <td>${cita.paciente_nombre} ${cita.paciente_apellido}</td>
-                        <td>${new Date(cita.fecha_hora).toLocaleString('es-VE')}</td>
+                        <td>${fecha}</td>
                         <td>${cita.motivo}</td>
                         <td>
                             <button class="btn-principal btn-principal-small" onclick="handleCitaAction(${cita.id_cita}, 'Aceptada')">Aceptar</button>
                             <button class="btn-rojo btn-rojo-small" onclick="handleCitaAction(${cita.id_cita}, 'Rechazada')">Rechazar</button>
-                        </td></tr>`;
-                });
-                html += `</tbody></table>`;
-            }
+                            <button class="btn-principal btn-principal-small" style="background: #555;" onclick="viewAntecedentes(${cita.id_paciente}, '${cita.paciente_nombre} ${cita.paciente_apellido}')">Ver Historial</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table>`;
             contentArea.innerHTML = html;
         }
-
+        
         async function handleCitaAction(id_cita, nuevo_estado) {
-            openConfirmModal(`Confirmar ${nuevo_estado}`, `¿Seguro de cambiar estado?`, async () => {
+            const onConfirm = async () => {
                 try {
-                    await apiFetch(`/citas/${id_cita}`, { method: 'PUT', body: JSON.stringify({ nuevo_estado }) });
-                    showToast(`Cita ${nuevo_estado}`, 'success');
+                    await apiFetch(`/citas/${id_cita}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ nuevo_estado })
+                    });
+                    showToast(`Cita ${nuevo_estado.toLowerCase()} exitosamente.`, 'success');
                     loadCitasPendientes();
                     updatePendingCitasBadge();
-                } catch (e) { showToast(e.message, 'error'); }
-            });
-        }
+                } catch (error) {
+                    showToast(`Error al actualizar cita: ${error.message}`, 'error');
+                }
+            };
 
+            openConfirmModal(
+                `Confirmar ${nuevo_estado}`, 
+                `¿Está seguro de ${nuevo_estado.toLowerCase()} esta cita?`,
+                onConfirm
+            );
+        }
+        
+        // --- SECCIÓN 3: CITAS ACEPTADAS ---
         async function loadCitasAceptadas() {
             const citas = await apiFetch('/citas/aceptadas');
-            let html = `<h1><i class="fas fa-calendar-check"></i> Citas Aceptadas</h1>`;
-            if (citas.length === 0) html += '<p class="empty-table">No hay citas aceptadas.</p>';
-            else {
-                html += `<table><thead><tr><th>Paciente</th><th>Fecha</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>`;
-                citas.forEach(cita => {
-                    html += `<tr>
-                        <td>${cita.paciente_nombre} ${cita.paciente_apellido}</td>
-                        <td>${new Date(cita.fecha_hora).toLocaleString('es-VE')}</td>
-                        <td>${cita.motivo}</td>
-                        <td><button class="btn-principal btn-principal-small" onclick="viewAntecedentes(${cita.id_paciente}, '${cita.paciente_nombre}')">Ver Historial</button></td>
-                    </tr>`;
-                });
-                html += `</tbody></table>`;
+            let html = `<h1><i class="fas fa-calendar-check"></i> Próximas Citas Aceptadas</h1>`;
+            if (citas.length === 0) {
+                html += '<table><tbody><tr><td class="empty-table">No tiene citas aceptadas en su agenda.</td></tr></tbody></table>';
+                contentArea.innerHTML = html;
+                return;
             }
+            html += `
+                <table>
+                    <thead><tr>
+                        <th>Paciente</th><th>Fecha y Hora</th><th>Motivo</th><th>Acción</th>
+                    </tr></thead>
+                    <tbody>
+            `;
+            citas.forEach(cita => {
+                const fecha = new Date(cita.fecha_hora).toLocaleString('es-VE');
+                html += `
+                    <tr>
+                        <td>${cita.paciente_nombre} ${cita.paciente_apellido}</td>
+                        <td>${fecha}</td>
+                        <td>${cita.motivo}</td>
+                        <td>
+                            <button class="btn-principal btn-principal-small" onclick="viewAntecedentes(${cita.id_paciente}, '${cita.paciente_nombre} ${cita.paciente_apellido}')">Ver Historial</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table>`;
             contentArea.innerHTML = html;
         }
-
+        
+        // --- SECCIÓN 4: HORARIO ---
         async function loadHorario() {
             const horario = await apiFetch('/horario');
+            let html = `<h1><i class="fas fa-calendar-alt"></i> Gestionar Mi Horario</h1>`;
             
-            // Se añade 'table-container' y estilos en línea al formulario para el efecto de tarjeta
-            let html = `<h1><i class="fas fa-calendar-alt"></i> Horario</h1>
-                <form id="horario-form" class="form-container table-container" style="padding: 25px; margin-bottom: 35px; border-left: 5px solid var(--color-principal);">
-                    <h3 style="color: var(--color-principal); margin-top: 0;">Nuevo Día</h3>
-                    <div class="form-grid" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
-                        <select id="dia_semana" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; min-width: 150px; outline: none;">
-                            <option value="Lunes">Lunes</option><option value="Martes">Martes</option><option value="Miércoles">Miércoles</option>
-                            <option value="Jueves">Jueves</option><option value="Viernes">Viernes</option><option value="Sábado">Sábado</option><option value="Domingo">Domingo</option>
+            html += `
+                <form id="horario-form" class="table-container" style="padding: 25px; margin-bottom: 35px; border-left: 5px solid var(--color-principal);">
+                    <h3 id="horario-form-title" style="color: var(--color-principal); margin-top: 0;">Añadir Nuevo Día</h3>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                        <select id="dia_semana" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; min-width: 150px; outline: none; width: auto; margin-bottom: 0;">
+                            <option value="Lunes">Lunes</option>
+                            <option value="Martes">Martes</option>
+                            <option value="Miércoles">Miércoles</option>
+                            <option value="Jueves">Jueves</option>
+                            <option value="Viernes">Viernes</option>
+                            <option value="Sábado">Sábado</option>
+                            <option value="Domingo">Domingo</option>
                         </select>
-                        <div style="display: flex; gap: 10px; align-items: center;">
-                            <input type="time" id="hora_inicio" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc;"> 
-                            <span>a</span> 
-                            <input type="time" id="hora_fin" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
-                        </div>
-                        <button type="submit" class="btn-principal" style="padding: 10px 20px; border-radius: 6px;">Guardar</button>
+                        <input type="time" id="hora_inicio" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; outline: none; width: auto; margin-bottom: 0;">
+                        <input type="time" id="hora_fin" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; outline: none; width: auto; margin-bottom: 0;">
+                        <button type="submit" class="btn-principal" id="btn-guardar-horario" style="padding: 10px 20px; border-radius: 6px;">Guardar Día</button>
+                        <button type="button" class="btn-rojo" id="btn-limpiar-horario" style="display: none; padding: 10px 20px; border-radius: 6px;" onclick="clearHorarioForm()">Cancelar Edición</button>
                     </div>
                 </form>
-                
-                <h3 style="color: var(--color-texto-oscuro); margin-bottom: 15px;">Registrado</h3>
-                <div class="table-container"> <table><thead><tr><th>Día</th><th>Inicio</th><th>Fin</th><th>Acción</th></tr></thead><tbody>`;
+            `;
             
-            if(horario.length === 0) {
-                html += '<tr><td colspan="4" class="empty-table" style="text-align: center; padding: 30px;">Vacío</td></tr>';
+            html += `
+                <h3 style="color: var(--color-texto-oscuro); margin-bottom: 15px;">Horario Registrado</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Día</th>
+                                <th>Hora de Inicio</th>
+                                <th>Hora de Fin</th>
+                                <th>Acciones</th> 
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            if (horario.length === 0) {
+                html += '<tr><td colspan="4" class="empty-table" style="text-align: center; padding: 30px;">No ha registrado su horario de disponibilidad.</td></tr>';
             } else {
-                const orden = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-                horario.sort((a,b) => orden.indexOf(a.dia_semana) - orden.indexOf(b.dia_semana));
+                const diasOrdenados = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+                horario.sort((a, b) => diasOrdenados.indexOf(a.dia_semana) - diasOrdenados.indexOf(b.dia_semana));
+                
                 horario.forEach(dia => {
-                    // Se añade la clase 'badge-horario' al día para que resalte
-                    html += `<tr>
-                    <td><span class="badge-horario">${dia.dia_semana}</span></td>
-                    <td><strong>${dia.hora_inicio}</strong></td>
-                    <td><strong>${dia.hora_fin}</strong></td>
-                    <td><button class="btn-rojo btn-rojo-small" onclick="handleDeleteHorario(${dia.id_horario})" title="Eliminar"><i class="fas fa-trash"></i></button></td></tr>`;
+                    const params = `'${dia.dia_semana}', '${dia.hora_inicio}', '${dia.hora_fin}'`;
+                    
+                    html += `
+                        <tr>
+                            <td><span class="badge-horario">${dia.dia_semana}</span></td>
+                            <td><strong>${dia.hora_inicio}</strong></td>
+                            <td><strong>${dia.hora_fin}</strong></td>
+                            <td>
+                                <button class="btn-principal btn-principal-small" onclick="populateHorarioForm(${params})" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-rojo btn-rojo-small" onclick="handleDeleteHorario(${dia.id_horario})" title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
                 });
             }
-            html += `</tbody></table></div>`;
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
             contentArea.innerHTML = html;
             document.getElementById('horario-form').addEventListener('submit', handleSaveHorario);
         }
 
         async function handleSaveHorario(e) {
             e.preventDefault();
+            const data = {
+                dia_semana: document.getElementById('dia_semana').value,
+                hora_inicio: document.getElementById('hora_inicio').value,
+                hora_fin: document.getElementById('hora_fin').value
+            };
             try {
-                await apiFetch('/horario', { method: 'POST', body: JSON.stringify({
-                    dia_semana: document.getElementById('dia_semana').value,
-                    hora_inicio: document.getElementById('hora_inicio').value,
-                    hora_fin: document.getElementById('hora_fin').value
-                })});
-                showToast('Guardado', 'success');
-                loadHorario();
-            } catch (e) { showToast(e.message, 'error'); }
+                await apiFetch('/horario', { method: 'POST', body: JSON.stringify(data) });
+                showToast('Horario guardado exitosamente.', 'success');
+                loadHorario(); 
+                clearHorarioForm(); 
+            } catch (error) {
+                showToast(`Error al guardar horario: ${error.message}`, 'error');
+            }
+        }
+        
+        function populateHorarioForm(dia_semana, hora_inicio, hora_fin) {
+            document.getElementById('dia_semana').value = dia_semana;
+            document.getElementById('hora_inicio').value = hora_inicio;
+            document.getElementById('hora_fin').value = hora_fin;
+            
+            document.getElementById('horario-form-title').innerText = `Modificando: ${dia_semana}`;
+            document.getElementById('btn-guardar-horario').innerText = 'Modificar Día';
+            document.getElementById('btn-limpiar-horario').style.display = 'inline-block'; 
+            
+            document.getElementById('horario-form').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function clearHorarioForm() {
+            document.getElementById('dia_semana').value = 'Lunes'; 
+            document.getElementById('hora_inicio').value = '';
+            document.getElementById('hora_fin').value = '';
+            
+            document.getElementById('horario-form-title').innerText = 'Añadir Nuevo Día';
+            document.getElementById('btn-guardar-horario').innerText = 'Guardar Día';
+            document.getElementById('btn-limpiar-horario').style.display = 'none'; 
         }
 
-        async function handleDeleteHorario(id) {
-            openConfirmModal('Eliminar', '¿Seguro?', async () => {
-                try { await apiFetch(`/horario/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadHorario(); }
-                catch(e) { showToast(e.message, 'error'); }
-            });
+        async function handleDeleteHorario(id_horario) {
+            const onConfirm = async () => {
+                try {
+                    await apiFetch(`/horario/${id_horario}`, { method: 'DELETE' });
+                    showToast('Día de horario eliminado exitosamente.', 'success');
+                    loadHorario(); 
+                } catch (error) {
+                    showToast(`Error al eliminar horario: ${error.message}`, 'error');
+                }
+            };
+            
+            openConfirmModal(
+                'Confirmar Eliminación', 
+                '¿Está seguro de eliminar este día de su horario? Esta acción no se puede deshacer.',
+                onConfirm
+            );
         }
+
+        // --- SECCIÓN 5: CONFIGURACIÓN ---
         async function loadConfiguracion() {
-            const { email, telefono } = doctorProfileData || {};
-            contentArea.innerHTML = `<h1>Configuración</h1>
+            if (!doctorProfileData) {
+                await loadDoctorProfile(); 
+            }
+            const email = doctorProfileData ? doctorProfileData.email : '';
+            const telefono = doctorProfileData ? doctorProfileData.telefono : ''; 
+            
+            let html = `
+                <h1><i class="fas fa-cog"></i> Configuración de Cuenta</h1>
                 <div class="form-container">
                     <form id="config-form">
-                        <label>Email:</label><input type="email" name="new_email" value="${email || ''}">
-                        <label>Teléfono:</label><input type="text" name="new_telefono" value="${telefono || ''}">
-                        <hr>
-                        <label>Contraseña Actual:</label><input type="password" name="contrasena_actual" required>
-                        <label>Nueva Contraseña:</label><input type="password" name="nueva_contrasena">
-                        <button type="submit" class="btn-principal">Actualizar</button>
-                    </form>
-                </div>`;
-            document.getElementById('config-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const form = e.target;
-                try {
-                    const res = await apiFetch('/actualizar-usuario', { method: 'PUT', body: JSON.stringify({
-                        email: form.new_email.value || undefined,
-                        telefono: form.new_telefono.value || undefined,
-                        contrasena_actual: form.contrasena_actual.value,
-                        nueva_contrasena: form.nueva_contrasena.value || undefined
-                    })});
-                    showToast(res.message, 'success');
-                    if(res.requires_relogin) setTimeout(logout, 2000);
-                } catch (e) { showToast(e.message, 'error'); }
-            });
-        }
+                        <h3>Datos de Contacto (Opcional)</h3>
+                        <label for="new_email">Correo Electrónico:</label>
+                        <input type="email" id="new_email" name="new_email" value="${email || ''}">
+                        <label for="new_telefono">Teléfono:</label>
+                        <input type="text" id="new_telefono" name="new_telefono" value="${telefono || ''}">
 
-        async function loadRegistrarVisita() {
-            currentPrescriptionLines = [];
-            contentArea.innerHTML = `
-                <h1><i class="fas fa-file-medical"></i> Registrar Visita</h1>
-                <div class="form-container" style="max-width:100%">
-                    <form id="consulta-form">
-                        <h3>Paciente</h3>
-                        <select id="consulta-paciente" required><option value="">Cargando...</option></select>
-                        <h3>Evolución</h3>
-                        <textarea id="consulta-motivo" placeholder="Motivo" required></textarea>
-                        <input type="text" id="consulta-diagnostico" placeholder="Diagnóstico" required>
-                        <textarea id="consulta-notas" placeholder="Notas SOAP"></textarea>
-                        <h3>Signos Vitales</h3>
-                        <div class="form-grid-vitals">
-                            <input type="text" id="vital-presion" placeholder="PA (mmHg)">
-                            <input type="number" id="vital-glicemia" placeholder="Glicemia">
-                            <input type="number" id="vital-saturacion" placeholder="Sat O2">
-                            <input type="number" id="vital-temperatura" placeholder="Temp" step="0.1">
-                            <input type="number" id="vital-peso" placeholder="Peso" step="0.1">
-                            <input type="number" id="vital-talla" placeholder="Talla">
-                        </div>
-                        <hr>
-                        <h3>Récipē (Opcional)</h3>
-                        <div id="presc-list"></div>
-                        <div style="background:#f9f9f9; padding:10px; border-radius:5px;">
-                            <div class="form-grid">
-                                <input type="text" id="med-nom" placeholder="Medicamento">
-                                <input type="text" id="med-dos" placeholder="Dosis">
-                                <input type="text" id="med-fre" placeholder="Frecuencia">
-                                <input type="text" id="med-dur" placeholder="Duración">
-                            </div>
-                            <button type="button" class="btn-principal" onclick="addMed()">+ Agregar</button>
-                        </div>
-                        <textarea id="presc-obs" placeholder="Indicaciones Récipē"></textarea>
-                        <button type="submit" class="btn-submit-presc">Guardar</button>
+                        <h3 style="color: var(--color-acento);">
+                            <i class="fas fa-lock"></i> Cambiar Contraseña
+                        </h3>
+                        <p style="font-size: 0.9em; color: #666;">
+                            <strong>Se requiere la Contraseña Actual para cualquier cambio.</strong>
+                        </p>
+                        <label for="contrasena_actual">Contraseña Actual:</label>
+                        <input type="password" id="contrasena_actual" name="contrasena_actual" required>
+                        <label for="nueva_contrasena">Nueva Contraseña (Opcional):</label>
+                        <input type="password" id="nueva_contrasena" name="nueva_contrasena" placeholder="Dejar vacío si no desea cambiarla">
+                        <button type="submit" class="btn-principal" style="font-size: 1.1em;">Actualizar Datos de Acceso</button>
                     </form>
-                </div>`;
+                </div>
+            `;
+            contentArea.innerHTML = html;
+            document.getElementById('config-form').addEventListener('submit', handleUpdateDoctorData);
+        }
+        
+        async function handleUpdateDoctorData(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                email: form.new_email.value.trim() || undefined,
+                telefono: form.new_telefono.value.trim() || undefined,
+                contrasena_actual: form.contrasena_actual.value,
+                nueva_contrasena: form.nueva_contrasena.value.trim() || undefined
+            };
+
+            if (!data.contrasena_actual) {
+                return showToast('Debe ingresar su Contraseña Actual.', 'error');
+            }
+            if (!data.email && !data.telefono && !data.nueva_contrasena) {
+                return showToast('Ingrese un nuevo Email, Teléfono o Contraseña.', 'error');
+            }
+
+            try {
+                const result = await apiFetch('/actualizar-usuario', { method: 'PUT', body: JSON.stringify(data) });
+                showToast(result.message, 'success');
+                if (result.requires_relogin) {
+                    setTimeout(logout, 2000);
+                } else {
+                    form.contrasena_actual.value = '';
+                    form.nueva_contrasena.value = '';
+                    loadDoctorProfile(); 
+                }
+            } catch (error) {
+                showToast(`Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // --- SECCIÓN 6: REGISTRAR VISITA (Prescripción) ---
+        async function loadRegistrarVisita() {
+            currentPrescriptionLines = []; // Limpiar prescripción anterior
+            
+            let html = `
+                <h1><i class="fas fa-file-medical"></i> Registrar Visita / Consulta</h1>
+                <p>Genere una nueva visita, registre signos vitales y el récipe asociado.</p>
+                <div class="form-container">
+                    <form id="consulta-form">
+                        
+                        <h3><i class="fas fa-user-injured"></i> 1. Datos del Paciente</h3>
+                        <label for="consulta-paciente">Paciente:</label>
+                        <select id="consulta-paciente" required>
+                            <option value="">Cargando pacientes...</option>
+                        </select>
+                        
+                        <h3><i class="fas fa-stethoscope"></i> 2A. Evolución de la Visita</h3>
+                        <label for="consulta-motivo">Motivo de Consulta:</label>
+                        <textarea id="consulta-motivo" placeholder="Ej: Paciente refiere fiebre y dolor de garganta de 2 días de evolución..."></textarea>
+                        
+                        <label for="consulta-diagnostico">Diagnóstico Principal:</label>
+                        <input type="text" id="consulta-diagnostico" placeholder="Ej: Faringoamigdalitis Aguda (J03.9)" required>
+                        
+                        <label for="consulta-notas">Notas de Evolución (SOAP):</label>
+                        <textarea id="consulta-notas" placeholder="Subjetivo, Objetivo, Análisis, Plan..."></textarea>
+                        
+                        <h3 style="margin-top: 25px;"><i class="fas fa-heartbeat"></i> 2B. Signos Vitales</h3>
+                        <div class="form-grid-vitals">
+                            <div>
+                                <label for="vital-presion">P. Arterial (mmHg):</label>
+                                <input type="text" id="vital-presion" placeholder="Ej: 120/80">
+                            </div>
+                            <div>
+                                <label for="vital-glicemia">Glicemia (mg/dL):</label>
+                                <input type="number" id="vital-glicemia" placeholder="Ej: 90">
+                            </div>
+                            <div>
+                                <label for="vital-saturacion">Sat. O₂ (%):</label>
+                                <input type="number" id="vital-saturacion" placeholder="Ej: 98">
+                            </div>
+                            <div>
+                                <label for="vital-temperatura">Temp. (°C):</label>
+                                <input type="number" step="0.1" id="vital-temperatura" placeholder="Ej: 36.5">
+                            </div>
+                            <div>
+                                <label for="vital-peso">Peso (Kg):</label>
+                                <input type="number" step="0.01" id="vital-peso" placeholder="Ej: 70.5">
+                            </div>
+                            <div>
+                                <label for="vital-talla">Talla (cm):</label>
+                                <input type="number" id="vital-talla" placeholder="Ej: 175">
+                            </div>
+                        </div>
+                        
+                        <hr style="margin: 20px 0; border-color: var(--color-acento);">
+                        
+                        <h3><i class="fas fa-file-prescription"></i> 3. Récipe (Opcional)</h3>
+                        <div id="presc-med-list" style="margin-bottom: 20px;">
+                            <p style="text-align:center; color: #777;">Aún no se han agregado medicamentos.</p>
+                        </div>
+                        
+                        <div style="background: #f0f4f8; padding: 15px; border-radius: 8px;">
+                            <div class="form-grid" style="gap: 10px;">
+                                <div style="grid-column: 1 / -1;">
+                                    <label for="presc-med-nombre">Nombre del Medicamento:</label>
+                                    <input type="text" id="presc-med-nombre" placeholder="Ej: Amoxicilina 500mg/5ml Susp.">
+                                </div>
+                                <div>
+                                    <label for="presc-dosis">Dosis:</label>
+                                    <input type="text" id="presc-dosis" placeholder="Ej: 5ml">
+                                </div>
+                                <div>
+                                    <label for="presc-frecuencia">Frecuencia:</label>
+                                    <input type="text" id="presc-frecuencia" placeholder="Ej: c/8h">
+                                </div>
+                                <div>
+                                    <label for="presc-duracion">Duración:</label>
+                                    <input type="text" id="presc-duracion" placeholder="Ej: 7 días">
+                                </div>
+                            </div>
+                            <button type="button" class="btn-principal" onclick="addMedicationLine()">
+                                <i class="fas fa-plus"></i> Agregar Medicamento
+                            </button>
+                        </div>
+                        
+                        <hr style="margin: 20px 0;">
+                        
+                        <label for="presc-observaciones">4. Observaciones de la Prescripción (Opcional):</label>
+                        <textarea id="presc-observaciones" placeholder="Ej: Tomar con abundante agua."></textarea>
+                        
+                        <button type="submit" class="btn-submit-presc">
+                            <i class="fas fa-save"></i> Guardar Visita
+                        </button>
+                    </form>
+                </div>
+            `;
+            contentArea.innerHTML = html;
             
             try {
-                const pacs = await apiFetch('/pacientes');
-                const sel = document.getElementById('consulta-paciente');
-                sel.innerHTML = '<option value="">Seleccione...</option>';
-                pacs.forEach(p => sel.innerHTML += `<option value="${p.id_paciente}" data-n="${p.nombre} ${p.apellido}" data-c="${p.cedula}">${p.apellido}, ${p.nombre} (${p.cedula})</option>`);
-            } catch(e) {}
-
-            document.getElementById('consulta-form').addEventListener('submit', handleSaveConsulta);
+                const pacientes = await apiFetch('/pacientes');
+                const selectPac = document.getElementById('consulta-paciente');
+                selectPac.innerHTML = '<option value="">Seleccione un paciente...</option>';
+                pacientes.forEach(p => {
+                    selectPac.innerHTML += `<option value="${p.id_paciente}" data-nombre="${p.nombre} ${p.apellido}" data-cedula="${p.cedula}">
+                        ${p.apellido}, ${p.nombre} (C.I: ${p.cedula})
+                    </option>`;
+                });
+            } catch (e) {
+                document.getElementById('consulta-paciente').innerHTML = '<option value="">Error al cargar pacientes</option>';
+            }
+            
+            document.getElementById('consulta-form').addEventListener('submit', handleSaveConsultaCompleta);
         }
+        
+        function addMedicationLine() {
+            const medNombre = document.getElementById('presc-med-nombre').value;
+            const dosis = document.getElementById('presc-dosis').value;
+            const frecuencia = document.getElementById('presc-frecuencia').value;
+            const duracion = document.getElementById('presc-duracion').value;
 
-        function addMed() {
-            const n = document.getElementById('med-nom').value, d = document.getElementById('med-dos').value;
-            if(!n || !d) return showToast('Falta nombre/dosis', 'error');
-            currentPrescriptionLines.push({ 
-                nombre_medicamento: n, dosis: d, 
-                frecuencia: document.getElementById('med-fre').value, 
-                duracion: document.getElementById('med-dur').value 
+            if (!medNombre || !dosis || !frecuencia || !duracion) {
+                showToast('Debe completar todos los campos del medicamento (Nombre, Dosis, Frecuencia, Duración)', 'error');
+                return;
+            }
+
+            const line = {
+                nombre_medicamento: medNombre, 
+                dosis: dosis,
+                frecuencia: frecuencia,
+                duracion: duracion
+            };
+            
+            currentPrescriptionLines.push(line);
+            renderPrescriptionLines();
+            
+            document.getElementById('presc-med-nombre').value = '';
+            document.getElementById('presc-dosis').value = '';
+            document.getElementById('presc-frecuencia').value = '';
+            document.getElementById('presc-duracion').value = '';
+            document.getElementById('presc-med-nombre').focus();
+        }
+        
+        function renderPrescriptionLines() {
+            const listDiv = document.getElementById('presc-med-list');
+            listDiv.innerHTML = '';
+            if (currentPrescriptionLines.length === 0) {
+                listDiv.innerHTML = '<p style="text-align:center; color: #777;">Aún no se han agregado medicamentos.</p>';
+                return;
+            }
+            
+            currentPrescriptionLines.forEach((line, index) => {
+                listDiv.innerHTML += `
+                    <div class="presc-line-item">
+                        <div>
+                            <strong>${index + 1}. ${line.nombre_medicamento}</strong>
+                            <span> - ${line.dosis} - ${line.frecuencia} - por ${line.duracion}</span>
+                        </div>
+                        <button type="button" class="btn-rojo btn-rojo-small" onclick="removeMedicationLine(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
             });
-            renderMeds();
-            document.getElementById('med-nom').value = '';
-            document.getElementById('med-dos').value = '';
         }
-
-        function renderMeds() {
-            const d = document.getElementById('presc-list');
-            d.innerHTML = '';
-            currentPrescriptionLines.forEach((l, i) => {
-                d.innerHTML += `<div class="presc-line-item"><strong>${i+1}. ${l.nombre_medicamento}</strong> (${l.dosis}) <i class="fas fa-trash" style="cursor:pointer;color:red" onclick="currentPrescriptionLines.splice(${i},1);renderMeds()"></i></div>`;
-            });
+        
+        function removeMedicationLine(index) {
+            currentPrescriptionLines.splice(index, 1);
+            renderPrescriptionLines();
         }
-
-        async function handleSaveConsulta(e) {
+        
+        // Guardar Consulta Completa y Generar PDF
+        async function handleSaveConsultaCompleta(e) {
             e.preventDefault();
-            const sel = document.getElementById('consulta-paciente');
-            const opt = sel.options[sel.selectedIndex];
-            const data = {
-                fk_paciente: sel.value,
+            
+            const selectPac = document.getElementById('consulta-paciente');
+            const selectedOption = selectPac.options[selectPac.selectedIndex];
+            
+            const dataToSave = {
+                fk_paciente: selectPac.value,
                 motivo_consulta: document.getElementById('consulta-motivo').value,
                 diagnostico: document.getElementById('consulta-diagnostico').value,
                 notas_evolucion: document.getElementById('consulta-notas').value,
@@ -584,206 +883,46 @@
                 temperatura_c: document.getElementById('vital-temperatura').value,
                 peso_kg: document.getElementById('vital-peso').value,
                 talla_cm: document.getElementById('vital-talla').value,
-                observaciones_prescripcion: document.getElementById('presc-obs').value,
+                observaciones_prescripcion: document.getElementById('presc-observaciones').value,
+                medicamentos: currentPrescriptionLines
+            };
+            
+            const dataForPDF = {
+                paciente_nombre: selectedOption.getAttribute('data-nombre'),
+                paciente_cedula: selectedOption.getAttribute('data-cedula'),
+                diagnostico: dataToSave.diagnostico,
+                observaciones: dataToSave.observaciones_prescripcion,
                 medicamentos: currentPrescriptionLines
             };
 
+            if (!dataToSave.fk_paciente || !dataToSave.diagnostico) {
+                showToast('Debe seleccionar un paciente y añadir un diagnóstico.', 'error');
+                return;
+            }
+            
             try {
-                const res = await apiFetch('/consulta-completa', { method: 'POST', body: JSON.stringify(data) });
-                showToast(res.message, 'success');
-                if(currentPrescriptionLines.length > 0 && res.id_prescripcion) {
-                    generatePDF(opt.getAttribute('data-n'), opt.getAttribute('data-c'), data, res.id_prescripcion);
-                }
-                loadRegistrarVisita();
-            } catch(e) { showToast(e.message, 'error'); }
-        }
-
-
-// ====================================================================
-        // MÓDULO DE TRIAJE Y CLASIFICACIÓN DE EMERGENCIAS (TESIS)
-        // ====================================================================
-
-        async function loadTriaje() {
-            // Estilos específicos para los niveles de triaje integrados dinámicamente
-            const triajeStyles = `
-                <style>
-                    .badge-triaje { padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 0.85em; display: inline-block; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-                    .triaje-rojo { background-color: #ffebee; color: var(--color-acento); border: 1px solid #ffcdd2; }
-                    .triaje-amarillo { background-color: #fff8e1; color: #F57F17; border: 1px solid #ffecb3; }
-                    .triaje-verde { background-color: #e8f5e9; color: #2E7D32; border: 1px solid #c8e6c9; }
-                    
-                    .triaje-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
-                    .input-vital { padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 100%; outline: none; }
-                </style>
-            `;
-
-            let html = triajeStyles + `<h1><i class="fas fa-heartbeat"></i> Triaje de Emergencias</h1>`;
-            
-            // 1. FORMULARIO DE INGRESO RÁPIDO (Efecto Tarjeta 3D)
-            html += `
-                <form id="triaje-form" class="table-container" style="padding: 25px; margin-bottom: 35px; border-left: 5px solid var(--color-acento);">
-                    <h3 style="color: var(--color-acento); margin-top: 0;"><i class="fas fa-procedures"></i> Nuevo Ingreso a Emergencias</h3>
-                    
-                    <div class="triaje-grid" style="margin-bottom: 15px;">
-                        <div>
-                            <label style="font-size: 0.9em; font-weight: bold; color: var(--color-texto-oscuro);">Cédula del Paciente</label>
-                            <input type="text" id="triaje_cedula" class="input-vital" placeholder="Ej: V-12345678" required>
-                        </div>
-                        <div>
-                            <label style="font-size: 0.9em; font-weight: bold; color: var(--color-texto-oscuro);">Motivo de Consulta</label>
-                            <input type="text" id="triaje_motivo" class="input-vital" placeholder="Ej: Dolor torácico" required>
-                        </div>
-                    </div>
-
-                    <h4 style="color: var(--color-principal); margin-bottom: 10px;">Signos Vitales</h4>
-                    <div class="triaje-grid" style="margin-bottom: 20px;">
-                        <div>
-                            <label style="font-size: 0.85em; color: var(--color-texto-secundario);">Presión Arterial (mmHg)</label>
-                            <input type="text" id="triaje_pa" class="input-vital" placeholder="120/80" required>
-                        </div>
-                        <div>
-                            <label style="font-size: 0.85em; color: var(--color-texto-secundario);">Frec. Cardíaca (lpm)</label>
-                            <input type="number" id="triaje_fc" class="input-vital" placeholder="80" required>
-                        </div>
-                        <div>
-                            <label style="font-size: 0.85em; color: var(--color-texto-secundario);">Temp (°C)</label>
-                            <input type="number" step="0.1" id="triaje_temp" class="input-vital" placeholder="37.0" required>
-                        </div>
-                        <div>
-                            <label style="font-size: 0.85em; color: var(--color-texto-secundario);">Saturación O2 (%)</label>
-                            <input type="number" id="triaje_spo2" class="input-vital" placeholder="98" required>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 15px; align-items: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
-                        <label style="font-weight: bold; color: var(--color-principal);">Clasificación de Prioridad:</label>
-                        <select id="triaje_nivel" required style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; flex-grow: 1; outline: none; font-weight: bold;">
-                            <option value="1" style="color: #D32F2F;">🔴 Nivel 1 - Emergencia Inmediata (Rojo)</option>
-                            <option value="2" style="color: #F57F17;">🟡 Nivel 2 - Urgencia Prioritaria (Amarillo)</option>
-                            <option value="3" style="color: #2E7D32;">🟢 Nivel 3 - Atención Estándar (Verde)</option>
-                        </select>
-                        <button type="submit" class="btn-principal" style="padding: 10px 25px; border-radius: 6px;"><i class="fas fa-plus"></i> Enviar a Cola</button>
-                    </div>
-                </form>
-            `;
-            
-            // 2. COLA DE ESPERA INTELIGENTE (Auto-ordenada)
-            html += `
-                <h3 style="color: var(--color-texto-oscuro); margin-bottom: 15px;">Cola de Atención Activa</h3>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Prioridad</th>
-                                <th>Paciente (C.I)</th>
-                                <th>Motivo</th>
-                                <th>Signos Vitales</th>
-                                <th>Tiempo Espera</th>
-                                <th>Acción</th> 
-                            </tr>
-                        </thead>
-                        <tbody id="triaje-cola-body">
-                            <tr><td colspan="6" style="text-align: center; padding: 30px;">Cargando cola de emergencias...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            `;
-            
-            contentArea.innerHTML = html;
-            document.getElementById('triaje-form').addEventListener('submit', handleSaveTriaje);
-            
-            // Cargamos la cola real desde la API
-            fetchColaTriaje();
-        }
-
-        // --- LÓGICA DE TRIAJE ---
-
-        async function fetchColaTriaje() {
-            try {
-                // AQUÍ: Llamarás a tu endpoint real (ej: /api/triaje/cola)
-                // Por ahora, simulamos una respuesta de la base de datos para probar la interfaz
-                let cola = [
-                    { id: 1, cedula: 'V-15667889', motivo: 'Fiebre alta', pa: '110/70', fc: 95, temp: 39.5, spo2: 97, nivel: 3, hora_ingreso: new Date(Date.now() - 45*60000) },
-                    { id: 2, cedula: 'V-8760436', motivo: 'Dolor en el pecho', pa: '160/100', fc: 115, temp: 36.8, spo2: 92, nivel: 1, hora_ingreso: new Date(Date.now() - 5*60000) },
-                    { id: 3, cedula: 'V-22334455', motivo: 'Corte profundo en brazo', pa: '100/60', fc: 105, temp: 37.0, spo2: 98, nivel: 2, hora_ingreso: new Date(Date.now() - 20*60000) }
-                ];
-
-                // EL CORAZÓN DEL TRIAJE: El algoritmo ordena primero por Nivel (1 antes que 3) 
-                // y luego por hora de llegada si tienen el mismo nivel.
-                cola.sort((a, b) => {
-                    if (a.nivel === b.nivel) return a.hora_ingreso - b.hora_ingreso;
-                    return a.nivel - b.nivel;
+                const result = await apiFetch('/consulta-completa', {
+                    method: 'POST',
+                    body: JSON.stringify(dataToSave)
                 });
-
-                const tbody = document.getElementById('triaje-cola-body');
-                if (cola.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="empty-table" style="text-align: center; padding: 30px;">No hay pacientes en espera.</td></tr>';
-                    return;
+                
+                showToast(result.message, 'success');
+                
+                if (currentPrescriptionLines.length > 0 && result.id_prescripcion) {
+                    generatePDF(dataForPDF, result.id_prescripcion, result.id_visita);
                 }
-
-                let filas = '';
-                cola.forEach(pac => {
-                    // Determinar estilos visuales según el nivel
-                    let badgeClass = '';
-                    let badgeText = '';
-                    if (pac.nivel === 1) { badgeClass = 'triaje-rojo'; badgeText = '🔴 Rojo'; }
-                    else if (pac.nivel === 2) { badgeClass = 'triaje-amarillo'; badgeText = '🟡 Amarillo'; }
-                    else { badgeClass = 'triaje-verde'; badgeText = '🟢 Verde'; }
-
-                    // Calcular minutos en espera
-                    const minutosEspera = Math.floor((Date.now() - pac.hora_ingreso) / 60000);
-
-                    filas += `
-                        <tr>
-                            <td><span class="badge-triaje ${badgeClass}">${badgeText}</span></td>
-                            <td><strong>${pac.cedula}</strong></td>
-                            <td>${pac.motivo}</td>
-                            <td style="font-size: 0.85em; color: var(--color-texto-secundario);">
-                                PA: ${pac.pa} | FC: ${pac.fc} <br> T: ${pac.temp}°C | O2: ${pac.spo2}%
-                            </td>
-                            <td><i class="far fa-clock"></i> ${minutosEspera} min</td>
-                            <td>
-                                <button class="btn-principal btn-principal-small" onclick="atenderPacienteTriaje(${pac.id})" title="Llamar a Consultorio">
-                                    <i class="fas fa-stethoscope"></i> Atender
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                });
-                tbody.innerHTML = filas;
-
+                
+                loadSection('registrar-visita'); 
+                
             } catch (error) {
-                showToast('Error al cargar la cola de triaje', 'error');
+                showToast(`Error al guardar: ${error.message}`, 'error');
             }
         }
-
-        async function handleSaveTriaje(e) {
-            e.preventDefault();
-            // Lógica para guardar el paciente en la base de datos
-            // const data = { ... recoger valores de los inputs ... }
-            // await apiFetch('/triaje', { method: 'POST', body: JSON.stringify(data) });
-            
-            showToast('Paciente ingresado a la cola de emergencias.', 'success');
-            document.getElementById('triaje-form').reset();
-            fetchColaTriaje(); // Recargar la tabla automáticamente
-        }
-
-        function atenderPacienteTriaje(idTriaje) {
-            // Lógica para pasar al paciente al consultorio y quitarlo de la cola
-            showToast(`Llamando al paciente (ID: ${idTriaje}) a consulta.`, 'success');
-            // Aquí llamarías al endpoint DELETE/UPDATE y luego harías fetchColaTriaje()
-        }
-
-
-
-
-
-
-
-       // --- GENERADOR DE PDF PREMIUM (ADAPTADO EXACTAMENTE A TUS VARIABLES BASE) ---
-        async function generatePDF(pacName, pacCed, data, idRec) {
+        
+        // --- FUNCIÓN DE GENERACIÓN DE PDF PREMIUM ---
+        function generatePDF(data, prescripcionId, visitaId) {
             if (!doctorProfileData) {
-                showToast('Error: No se pudieron cargar los datos del doctor.', 'error');
+                showToast('Error: No se pudieron cargar los datos del doctor para el PDF.', 'error');
                 return;
             }
             
@@ -791,21 +930,14 @@
                 const doc = new jsPDF();
                 const doctor = doctorProfileData; 
                 
-                // Colores corporativos CDI Los Hornitos
-                const colorPrincipal = [13, 71, 161]; 
-                const colorAcento = [211, 47, 47];    
+                const colorPrincipal = [13, 71, 161]; // #0D47A1
+                const colorAcento = [211, 47, 47];    // #D32F2F
                 const colorGris = [100, 100, 100];    
                 const colorFondoGris = [248, 249, 250]; 
 
-                const logoBase64 = await getBase64Image('logo.png');
-
-                // 1. ENCABEZADO
+                // 1. ENCABEZADO Y BRANDING
                 doc.setFillColor(...colorPrincipal);
                 doc.rect(0, 0, 210, 6, 'F');
-
-                if (logoBase64) {
-                    doc.addImage(logoBase64, 'PNG', 15, 10, 25, 25);
-                }
 
                 doc.setFont("helvetica", "bold");
                 doc.setFontSize(22);
@@ -832,13 +964,13 @@
                 doc.setLineWidth(0.6);
                 doc.line(15, 52, 195, 52);
 
-                // 2. DATOS DEL PACIENTE
+                // 2. CAJA DE DATOS DEL PACIENTE
                 const fecha = new Date().toLocaleDateString('es-VE');
                 
                 doc.setFillColor(...colorFondoGris);
                 doc.setDrawColor(220, 220, 220);
                 doc.setLineWidth(0.3);
-                doc.roundedRect(15, 58, 180, 20, 3, 3, 'FD'); 
+                doc.roundedRect(15, 58, 180, 20, 3, 3, 'FD');
 
                 doc.setFontSize(10);
                 doc.setTextColor(40, 40, 40);
@@ -846,82 +978,90 @@
                 doc.setFont("helvetica", "bold");
                 doc.text("Paciente:", 20, 66);
                 doc.setFont("helvetica", "normal");
-                doc.text(String(pacName || 'N/A'), 40, 66);
+                doc.text(String(data.paciente_nombre || 'N/A'), 40, 66);
 
                 doc.setFont("helvetica", "bold");
                 doc.text("C.I:", 135, 66);
                 doc.setFont("helvetica", "normal");
-                doc.text(String(pacCed || 'N/A'), 145, 66);
+                doc.text(String(data.paciente_cedula || 'N/A'), 145, 66);
 
                 doc.setFont("helvetica", "bold");
-                doc.text("NºRécipe:", 20, 73);
+                doc.text("NºRecipe:", 20, 73);
                 doc.setFont("helvetica", "normal");
-                doc.text(String(idRec || 'N/A').padStart(6, '0'), 40, 73);
+                doc.text(String(prescripcionId || 'N/A').padStart(6, '0'), 40, 73);
 
                 doc.setFont("helvetica", "bold");
                 doc.text("Fecha:", 135, 73);
                 doc.setFont("helvetica", "normal");
                 doc.text(String(fecha), 148, 73);
 
-                // 3. MARCA DE AGUA DEL LOGO
-                if (logoBase64) {
-                    try {
-                        doc.setGState(new doc.GState({opacity: 0.1}));
-                        doc.addImage(logoBase64, 'PNG', 55, 120, 100, 100);
-                        doc.setGState(new doc.GState({opacity: 1.0}));
-                    } catch(e) {
-                        doc.addImage(logoBase64, 'PNG', 55, 120, 100, 100);
-                    }
-                }
+                // 3. SÍMBOLO Rx Y MARCA DE AGUA
+                doc.setFont("times", "italic");
+                doc.setFontSize(130);
+                doc.setTextColor(242, 245, 250);
+                doc.text("Rx", 105, 180, { align: 'center', angle: 45 });
 
                 doc.setFont("times", "bolditalic");
                 doc.setFontSize(26);
                 doc.setTextColor(...colorPrincipal);
                 doc.text("Rx", 15, 92);
 
-                // 4. TABLA MEDICAMENTOS (CORRECCIÓN 3: Anti-crasheo si no hay medicamentos)
-                const listaMedicamentos = Array.isArray(data.medicamentos) ? data.medicamentos : [];
-                let tableBody = [];
-
-                if (listaMedicamentos.length > 0) {
-                    tableBody = listaMedicamentos.map((med, index) => {
-                        return [
-                            String(`${index + 1}. ${med.nombre_medicamento || ''}`),
-                            String(med.dosis || ''),
-                            String(med.frecuencia || ''),
-                            String(med.duracion || '')
-                        ];
-                    });
-                } else {
-                    tableBody = [['Sin indicaciones farmacológicas en esta consulta', '-', '-', '-']];
-                }
+                // 4. TABLA DE MEDICAMENTOS ESTILIZADA
+                const tableBody = data.medicamentos.map((med, index) => {
+                    return [
+                        String(`${index + 1}. ${med.nombre_medicamento || ''}`),
+                        String(med.dosis || ''),
+                        String(med.frecuencia || ''),
+                        String(med.duracion || '')
+                    ];
+                });
 
                 doc.autoTable({
                     startY: 96,
                     head: [['Medicamento', 'Dosis', 'Frecuencia', 'Duración']],
                     body: tableBody,
-                    theme: 'striped', 
+                    theme: 'striped',
                     headStyles: {
                         fillColor: colorPrincipal, 
                         textColor: [255, 255, 255],
                         fontStyle: 'bold',
                         halign: 'center'
                     },
-                    bodyStyles: { textColor: [40, 40, 40], fontSize: 10, cellPadding: 5 },
+                    bodyStyles: {
+                        textColor: [40, 40, 40],
+                        fontSize: 10,
+                        cellPadding: 5
+                    },
                     columnStyles: {
                         0: { fontStyle: 'bold', halign: 'left' },
                         1: { halign: 'center' },
                         2: { halign: 'center' },
                         3: { halign: 'center' }
                     },
-                    alternateRowStyles: { fillColor: [248, 250, 252] },
+                    alternateRowStyles: {
+                        fillColor: [248, 250, 252]
+                    },
                     margin: { left: 15, right: 15 }
                 });
 
-                // 5. OBSERVACIONES Y NOTAS
+                // 5. DIAGNÓSTICO E INDICACIONES
                 let finalY = doc.lastAutoTable.finalY + 12;
-                const notas = String(data.observaciones_prescripcion || '');
-                if (notas.trim() !== '') {
+                
+                const diagnosticoSeguro = String(data.diagnostico || '');
+                if (diagnosticoSeguro.trim() !== '') {
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(11);
+                    doc.setTextColor(...colorPrincipal);
+                    doc.text("Diagnóstico Principal:", 15, finalY);
+                    
+                    doc.setFont("helvetica", "normal");
+                    doc.setTextColor(50, 50, 50);
+                    doc.text(diagnosticoSeguro, 15, finalY + 6, { maxWidth: 180 });
+                    finalY += 16;
+                }
+                
+                const observacionesSeguras = String(data.observaciones || '');
+                if (observacionesSeguras.trim() !== '') {
                     doc.setFont("helvetica", "bold");
                     doc.setFontSize(11);
                     doc.setTextColor(...colorPrincipal);
@@ -929,11 +1069,12 @@
                     
                     doc.setFont("helvetica", "normal");
                     doc.setTextColor(50, 50, 50);
-                    doc.text(notas, 15, finalY + 6, { maxWidth: 180 });
+                    doc.text(observacionesSeguras, 15, finalY + 6, { maxWidth: 180 });
                 }
 
-                // 6. FIRMA Y FOOTER
+                // 6. FIRMA Y PIE DE PÁGINA
                 const firmaY = 250; 
+                
                 doc.setDrawColor(...colorGris);
                 doc.setLineWidth(0.5);
                 doc.line(70, firmaY, 140, firmaY);
@@ -948,7 +1089,7 @@
                 doc.setTextColor(...colorGris);
                 doc.text(`MPPS: ${doctor.id_colegiatura || 'N/A'}`, 105, firmaY + 11, { align: 'center' });
 
-                doc.setFillColor(10, 25, 50); 
+                doc.setFillColor(10, 25, 50);
                 doc.rect(0, 282, 210, 15, 'F');
                 
                 doc.setFont("helvetica", "normal");
@@ -957,42 +1098,148 @@
                 doc.text("CDI Los Hornitos - Parroquia Germán Ríos Linares, Cabimas, Estado Zulia.", 105, 288, { align: 'center' });
                 doc.text("Documento emitido electrónicamente por la Red de Interoperabilidad Clínica.", 105, 292, { align: 'center' });
 
-                doc.save(`Recipe_${pacCed}.pdf`);
+                // 7. Guardar PDF
+                doc.save(`Recipe-${data.paciente_cedula || 'PACIENTE'}-${prescripcionId || '000'}.pdf`);
             
             } catch (e) {
                 console.error("Error al generar el PDF:", e);
                 showToast(`Error al generar el PDF: ${e.message}`, 'error');
             }
         }
-                        // --- MODALES AUX ---
-        function openConfirmModal(title, txt, cb) {
-            modalTitle.innerText = title;
-            modalBody.innerHTML = `<p>${txt}</p>`;
-            modalBtnConfirm.style.display = 'inline-block';
-            modalBtnCancel.innerText = 'Cancelar';
-            modalBtnConfirm.onclick = () => { cb(); closeModal(); };
-            modal.style.display = 'flex';
+
+        // --- Helper para colores ---
+        function varColorToRGB(colorString) {
+            if (!colorString) return [0, 0, 0]; 
+            const trimmedColor = colorString.trim(); 
+            if (trimmedColor.startsWith('#')) {
+                const hex = trimmedColor.substring(1);
+                const r = parseInt(hex.substring(0, 2), 16);
+                const g = parseInt(hex.substring(2, 4), 16);
+                const b = parseInt(hex.substring(4, 6), 16);
+                return [r, g, b];
+            }
+            return [0, 0, 0];
         }
-        function openModal(title, html) {
+
+        // --- LÓGICA DEL MODAL (Pop-up) ---
+        function openModal(title, bodyHtml) {
             modalTitle.innerText = title;
-            modalBody.innerHTML = html;
+            modalBody.innerHTML = bodyHtml;
             modalBtnConfirm.style.display = 'none';
             modalBtnCancel.innerText = 'Cerrar';
             modal.style.display = 'flex';
         }
-        function closeModal() { modal.style.display = 'none'; }
+        
+        function openConfirmModal(title, message, onConfirmCallback) {
+            modalTitle.innerText = title;
+            modalBody.innerHTML = `<p>${message}</p>`;
+            
+            modalBtnConfirm.style.display = 'inline-block';
+            modalBtnCancel.innerText = 'Cancelar';
+            modalBtnConfirm.innerText = 'Sí, Eliminar';
+            
+            modalBtnConfirm.onclick = () => {
+                onConfirmCallback(); 
+                closeModal(); 
+            };
+            
+            modal.style.display = 'flex';
+        }
 
-        async function viewAntecedentes(id, name) {
-            openModal(`Historial: ${name}`, 'Cargando...');
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        // --- LÓGICA DEL MODAL (Opción 1: Antecedentes) ---
+        async function viewAntecedentes(id_paciente, nombre) {
+            openModal(`Antecedentes de: ${nombre}`, '<p>Cargando antecedentes...</p>');
+            
             try {
-                const res = await apiFetch(`/paciente/${id}/antecedentes`);
-                const a = res.antecedentes || {};
-                modalBody.innerHTML = `<h3>Antecedentes</h3>
-                    <p><strong>Alergias:</strong> ${a.alergias || 'No'}</p>
-                    <p><strong>Crónicas:</strong> ${a.condicion_cronica || 'No'}</p>
-                    <p><strong>Cirugías:</strong> ${a.cirugia_previa || 'No'}</p>
-                    <p><strong>Meds:</strong> ${a.medicamentos_actuales || 'No'}</p>`;
-            } catch(e) { modalBody.innerHTML = 'Error.'; }
+                const data = await apiFetch(`/paciente/${id_paciente}/antecedentes`);
+                const ant = data.antecedentes; 
+                
+                if (!ant) {
+                    modalBody.innerHTML = `<p><strong>No se encontraron datos.</strong></p>`;
+                    return;
+                }
+                
+                modalBody.innerHTML = `
+                    <h3 class="emergencia">
+                        <i class="fas fa-ambulance"></i> Contacto de Emergencia
+                    </h3>
+                    <p><strong>Nombre:</strong> ${ant.contacto_emergencia_nombre || 'No registra'}</p>
+                    <p><strong>Teléfono:</strong> ${ant.contacto_emergencia_telefono || 'No registra'}</p>
+                    
+                    <h3>
+                        <i class="fas fa-file-medical"></i> Antecedentes Médicos (Reportados por Paciente)
+                    </h3>
+                    ${ant.message ? `<p><strong>${ant.message}</strong></p>` : ''}
+                    <p><strong>Alergias (reportadas):</strong> ${ant.alergias || 'No registra'}</p>
+                    <p><strong>Condición Crónica:</strong> ${ant.condicion_cronica || 'No registra'}</p>
+                    <p><strong>Medicamentos Actuales:</strong> ${ant.medicamentos_actuales || 'No registra'}</p>
+                    <p><strong>Cirugías Previas:</strong> ${ant.cirugia_previa || 'No registra'}</p>
+                    <p><strong>Antecedentes Familiares:</strong> ${ant.antecedentes_familiares || 'No registra'}</p>
+                    <p><strong>Tabaco:</strong> ${ant.habito_tabaco ? 'Sí' : 'No'}</p>
+                    <p><strong>Alcohol:</strong> ${ant.habito_alcohol ? 'Sí' : 'No'}</p>
+                `;
+
+            } catch (error) {
+                modalBody.innerHTML = `<p style="color: red;">Error al cargar el historial: ${error.message}</p>`;
+            }
+        }
+        
+        // --- LÓGICA DEL MODAL (Opción 2: Detalles de Visita/Prescripción) ---
+        async function viewVisitaDetails(visita, tienePrescripcion) {
+            const fecha = new Date(visita.fecha_visita).toLocaleString('es-VE');
+            let bodyHtml = `
+                <h3><i class="fas fa-stethoscope"></i> Datos de la Visita</h3>
+                <p><strong>Fecha:</strong> ${fecha}</p>
+                <p><strong>Diagnóstico:</strong> ${visita.diagnostico || 'N/A'}</p>
+                <p><strong>Motivo:</strong> ${visita.motivo_consulta || 'N/A'}</p>
+                <p><strong>Notas de Evolución:</strong> ${visita.notas_evolucion || 'N/A'}</p>
+                
+                <h3><i class="fas fa-heartbeat"></i> Signos Vitales</h3>
+                <p><strong>P. Arterial:</strong> ${visita.presion_arterial || 'N/R'}</p>
+                <p><strong>Glicemia:</strong> ${visita.glicemia || 'N/R'} mg/dL</p>
+                <p><strong>Sat. O₂:</strong> ${visita.saturacion_oxigeno || 'N/R'} %</p>
+                <p><strong>Temp:</strong> ${visita.temperatura_c || 'N/R'} °C</p>
+                <p><strong>Peso/Talla:</strong> ${visita.peso_kg || 'N/R'} Kg / ${visita.talla_cm || 'N/R'} cm</p>
+                
+                <h3 class="emergencia"><i class="fas fa-file-prescription"></i> Récipe Asociado</h3>
+            `;
+
+            if (!tienePrescripcion) {
+                bodyHtml += "<p>Esta visita no generó una prescripción.</p>";
+                openModal(`Detalle de Visita (ID: ${visita.id_visita})`, bodyHtml);
+                return;
+            }
+
+            try {
+                const detalles = await apiFetch(`/prescripcion/${visita.id_visita}`);
+                if (detalles.message || detalles.length === 0) {
+                    bodyHtml += `<p>No se encontraron detalles de la prescripción.</p>`;
+                } else {
+                    bodyHtml += '<table style="width:100%;">';
+                    detalles.forEach(med => {
+                        bodyHtml += `
+                            <tr>
+                                <td style="padding: 5px;"><strong>${med.nombre_medicamento}</strong></td>
+                                <td style="padding: 5px;">${med.dosis}</td>
+                                <td style="padding: 5px;">${med.frecuencia}</td>
+                                <td style="padding: 5px;">${med.duracion}</td>
+                            </tr>
+                        `;
+                    });
+                    bodyHtml += '</table>';
+                    if (detalles[0] && detalles[0].observaciones) {
+                        bodyHtml += `<p style="margin-top:10px;"><strong>Observaciones:</strong> ${detalles[0].observaciones}</p>`;
+                    }
+                }
+            } catch (error) {
+                bodyHtml += `<p style="color: red;">Error al cargar el récipe: ${error.message}</p>`;
+            }
+            
+            openModal(`Detalle de Visita (ID: ${visita.id_visita})`, bodyHtml);
         }
     </script>
 </body>
